@@ -152,10 +152,6 @@
           Masuk ke Aplikasi
         </button>
       </form>
-      <div class="mt-5 pt-4 border-t border-violet-100 flex items-center justify-between text-[11px] text-slate-400">
-        <span>Default: <b class="text-slate-700">admin</b> / <b class="text-slate-700">123456</b></span>
-        <span class="text-[#4325D3] font-semibold">Mode HP & PC</span>
-      </div>
     </div>
   </div>
 
@@ -173,6 +169,7 @@
             <div class="flex items-center gap-1.5">
               <h1 id="header-biz-name" class="text-base sm:text-lg font-black text-[#0B0A1F] tracking-tight truncate">ABD NET</h1>
               <span class="px-2 py-0.5 text-[10px] font-extrabold bg-emerald-100 text-emerald-700 rounded-full shrink-0">ONLINE</span>
+              <span id="header-user-badge" class="px-2 py-0.5 text-[10px] font-extrabold bg-violet-100 text-[#4325D3] rounded-full shrink-0">ADMIN</span>
             </div>
             <p class="text-[11px] text-slate-500 font-medium truncate">Periode: <span id="header-period" class="text-[#4325D3] font-bold">Desember 2026</span></p>
           </div>
@@ -184,7 +181,7 @@
             <button type="button" onclick="setLayoutMode('hp')" data-layout="hp" class="layout-btn px-2 py-1 rounded-xl text-[10px] font-bold text-slate-600 hover:text-[#4325D3] transition">HP</button>
             <button type="button" onclick="setLayoutMode('pc')" data-layout="pc" class="layout-btn px-2 py-1 rounded-xl text-[10px] font-bold text-slate-600 hover:text-[#4325D3] transition">PC</button>
           </div>
-          <button type="button" onclick="openSettingsModal()" class="p-2.5 rounded-2xl bg-white hover:bg-violet-50 text-slate-700 hover:text-[#4325D3] border border-violet-200/80 shadow-2xs transition" title="Pengaturan & Google Sheets">
+          <button type="button" id="btn-open-settings" onclick="openSettingsModal()" class="p-2.5 rounded-2xl bg-white hover:bg-violet-50 text-slate-700 hover:text-[#4325D3] border border-violet-200/80 shadow-2xs transition" title="Pengaturan & Google Sheets">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           </button>
           <button type="button" onclick="logoutApp()" class="px-2.5 sm:px-3 py-2 rounded-2xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-violet-200/80 text-xs font-bold shadow-2xs transition" title="Kunci / Keluar">
@@ -195,6 +192,12 @@
 
       <!-- Navigation Pills (PC / Tablet Floating Segmented Dock) -->
       <nav id="desktop-nav" class="hidden md:flex mt-3 items-center justify-between gap-1 p-1.5 rounded-2xl menu-dock overflow-x-auto custom-scrollbar">
+        <button type="button" onclick="switchTab('dashboard')" data-tab="dashboard" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all bg-gradient-to-r from-[#6D35E8] to-[#4325D3] text-white shadow-md shadow-violet-600/25">
+          <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button type="button" onclick="switchTab('pemasukan')" data-tab="pemasukan" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all text-slate-600 hover:bg-violet-50/90 hover:text-[#4325D3]">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <span>Kas Masuk</span>
         </button>
         <button type="button" onclick="switchTab('pengeluaran')" data-tab="pengeluaran" class="tab-btn flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all text-slate-600 hover:bg-violet-50/90 hover:text-[#4325D3]">
@@ -257,7 +260,7 @@
           <div class="flex-grid-tiles grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
 
             <!-- Tile 1: Purple — Kas Masuk / Omzet -->
-            <button type="button" onclick="switchTab('pemasukan')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#8B5CF6] via-[#7B3FE4] to-[#5620C2] text-white">
+            <button type="button" data-tile-tab="pemasukan" onclick="switchTab('pemasukan')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#8B5CF6] via-[#7B3FE4] to-[#5620C2] text-white">
               <div class="flex items-center justify-between mb-5">
                 <span class="w-11 h-11 rounded-2xl tile-icon-box flex items-center justify-center">
                   <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -271,7 +274,7 @@
             </button>
 
             <!-- Tile 2: Emerald Mint — Pelanggan & Agen -->
-            <button type="button" onclick="switchTab('pelanggan')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#34D399] via-[#10B981] to-[#047857] text-white">
+            <button type="button" data-tile-tab="pelanggan" onclick="switchTab('pelanggan')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#34D399] via-[#10B981] to-[#047857] text-white">
               <div class="flex items-center justify-between mb-5">
                 <span class="w-11 h-11 rounded-2xl tile-icon-box flex items-center justify-center">
                   <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
@@ -285,7 +288,7 @@
             </button>
 
             <!-- Tile 3: Royal Blue — Invoice & Kirim WA -->
-            <button type="button" onclick="switchTab('invoice')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#60A5FA] via-[#3B82F6] to-[#1D4ED8] text-white">
+            <button type="button" data-tile-tab="invoice" onclick="switchTab('invoice')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#60A5FA] via-[#3B82F6] to-[#1D4ED8] text-white">
               <div class="flex items-center justify-between mb-5">
                 <span class="w-11 h-11 rounded-2xl tile-icon-box flex items-center justify-center">
                   <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -302,7 +305,7 @@
             </button>
 
             <!-- Tile 4: Warm Amber — Inventaris & RAB -->
-            <button type="button" onclick="switchTab('inventaris')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#D97706] text-white">
+            <button type="button" data-tile-tab="inventaris" onclick="switchTab('inventaris')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#D97706] text-white">
               <div class="flex items-center justify-between mb-5">
                 <span class="w-11 h-11 rounded-2xl tile-icon-box flex items-center justify-center">
                   <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"/></svg>
@@ -316,7 +319,7 @@
             </button>
 
             <!-- Tile 5: Coral Pink — Kas Keluar / OpEx -->
-            <button type="button" onclick="switchTab('pengeluaran')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#FB7185] via-[#F43F5E] to-[#BE123C] text-white">
+            <button type="button" data-tile-tab="pengeluaran" onclick="switchTab('pengeluaran')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#FB7185] via-[#F43F5E] to-[#BE123C] text-white">
               <div class="flex items-center justify-between mb-5">
                 <span class="w-11 h-11 rounded-2xl tile-icon-box flex items-center justify-center">
                   <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2z"/></svg>
@@ -330,7 +333,7 @@
             </button>
 
             <!-- Tile 6: Deep Indigo — Garansi & Kendala -->
-            <button type="button" onclick="switchTab('garansi')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#818CF8] via-[#6366F1] to-[#3730A3] text-white">
+            <button type="button" data-tile-tab="garansi" onclick="switchTab('garansi')" class="tile-card text-left p-4 sm:p-5 bg-gradient-to-br from-[#818CF8] via-[#6366F1] to-[#3730A3] text-white">
               <div class="flex items-center justify-between mb-5">
                 <span class="w-11 h-11 rounded-2xl tile-icon-box flex items-center justify-center">
                   <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -756,10 +759,11 @@
         <div class="flex-split-3 grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="soft-card p-4 sm:p-5 rounded-3xl space-y-3 h-fit">
             <h2 class="text-sm font-extrabold text-[#0B0A1F]">Checklist Pengadaan (RAB)</h2>
-            <form id="form-rab" class="flex gap-2">
-              <input type="text" id="rab-nama" required placeholder="Nama barang baru..." class="flex-1 px-3 py-2 text-xs bg-[#F8F7FC] border border-violet-200/80 rounded-xl outline-none">
-              <input type="text" id="rab-qty" placeholder="Qty" class="w-20 px-3 py-2 text-xs bg-[#F8F7FC] border border-violet-200/80 rounded-xl outline-none">
-              <button type="submit" class="px-3.5 py-2 bg-[#4325D3] text-white text-xs font-bold rounded-xl">+</button>
+            <form id="form-rab" class="grid grid-cols-12 gap-2">
+              <input type="text" id="rab-nama" required placeholder="Nama barang..." class="col-span-5 px-3 py-2 text-xs bg-[#F8F7FC] border border-violet-200/80 rounded-xl outline-none">
+              <input type="text" id="rab-qty" placeholder="Qty" class="col-span-2 px-2.5 py-2 text-xs bg-[#F8F7FC] border border-violet-200/80 rounded-xl outline-none">
+              <input type="number" id="rab-harga" inputmode="numeric" min="0" placeholder="Biaya Rp" class="col-span-3 px-2.5 py-2 text-xs bg-[#F8F7FC] border border-violet-200/80 rounded-xl outline-none">
+              <button type="submit" class="col-span-2 px-3 py-2 bg-[#4325D3] text-white text-xs font-bold rounded-xl">+</button>
             </form>
             <div id="rab-list" class="space-y-2"></div>
           </div>
@@ -836,7 +840,7 @@
       <div class="absolute bottom-24 left-3 right-3 bg-white/95 backdrop-blur-xl rounded-[1.75rem] shadow-2xl border border-violet-100 p-4 space-y-2.5 animate-fade" onclick="event.stopPropagation()">
         <div class="w-10 h-1 bg-violet-200 rounded-full mx-auto mb-1"></div>
         <p class="px-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Menu Teknis & Aset</p>
-        <button type="button" onclick="switchTab('inventaris'); closeMobileMoreMenu();" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200/70 hover:brightness-95 text-left transition">
+        <button type="button" data-more-tab="inventaris" onclick="switchTab('inventaris'); closeMobileMoreMenu();" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50/70 border border-amber-200/70 hover:brightness-95 text-left transition">
           <div class="flex items-center gap-3">
             <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#FBBF24] to-[#D97706] text-white flex items-center justify-center shadow-sm">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"/></svg>
@@ -848,7 +852,7 @@
           </div>
           <span class="w-7 h-7 rounded-full bg-white text-amber-600 flex items-center justify-center font-bold text-sm shadow-2xs">&rsaquo;</span>
         </button>
-        <button type="button" onclick="switchTab('garansi'); closeMobileMoreMenu();" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl bg-gradient-to-r from-indigo-50 to-violet-50/70 border border-indigo-200/70 hover:brightness-95 text-left transition">
+        <button type="button" data-more-tab="garansi" onclick="switchTab('garansi'); closeMobileMoreMenu();" class="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl bg-gradient-to-r from-indigo-50 to-violet-50/70 border border-indigo-200/70 hover:brightness-95 text-left transition">
           <div class="flex items-center gap-3">
             <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#818CF8] to-[#4325D3] text-white flex items-center justify-center shadow-sm">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
@@ -1113,16 +1117,26 @@
       </div>
 
       <div class="space-y-3 pt-4 border-t border-violet-100">
-        <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#4325D3]">3. Akun Login Admin</h4>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Username Baru</label>
-            <input type="text" id="set-auth-user" class="w-full px-3 py-2 text-xs bg-[#F8F7FC] border border-violet-200 rounded-xl">
+        <div class="flex items-center justify-between">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#4325D3]">3. Kelola User & Role</h4>
+          <span class="text-[10px] text-slate-400 font-semibold">ADMIN &bull; KASIR &bull; TEKNISI</span>
+        </div>
+        <div id="settings-users-list" class="space-y-2 max-h-44 overflow-y-auto custom-scrollbar"></div>
+        <div class="p-3 rounded-2xl bg-[#F8F7FC] border border-violet-200/80 space-y-2">
+          <p class="text-[11px] font-bold text-slate-700">Tambah atau Perbarui User</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <input type="text" id="new-user-name" placeholder="Username" class="px-2.5 py-1.5 text-xs bg-white border border-violet-200 rounded-xl outline-none">
+            <input type="text" id="new-user-pass" placeholder="Password / PIN" class="px-2.5 py-1.5 text-xs bg-white border border-violet-200 rounded-xl outline-none">
+            <select id="new-user-role" class="px-2.5 py-1.5 text-xs bg-white border border-violet-200 rounded-xl outline-none">
+              <option value="ADMIN">ADMIN (Semua)</option>
+              <option value="KASIR">KASIR (Kas & WA)</option>
+              <option value="TEKNISI">TEKNISI (Modem & Garansi)</option>
+            </select>
+            <select id="new-user-pj" class="px-2.5 py-1.5 text-xs bg-white border border-violet-200 rounded-xl outline-none">
+              <option value="">PJ: Semua</option>
+            </select>
           </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Password / PIN Baru</label>
-            <input type="text" id="set-auth-pass" class="w-full px-3 py-2 text-xs bg-[#F8F7FC] border border-violet-200 rounded-xl">
-          </div>
+          <button type="button" onclick="addOrUpdateUser()" class="px-3.5 py-1.5 text-xs font-bold bg-[#4325D3] hover:bg-[#351BB5] text-white rounded-xl transition">+ Simpan User</button>
         </div>
       </div>
 
@@ -1139,6 +1153,7 @@
   <script>
     const STORAGE_KEY = "abd_net_admin_v5";
     const AUTH_SESSION_KEY = "abd_net_auth_ok_v5";
+    const DEFAULT_GSHEET_URL = "https://script.google.com/macros/s/AKfycbxLdO2tBVGUipbJ6Ok-iOOoJo5E3MuiN8FDHuoXnHJSYEedLlhbQKgS4ji2LfdsTlbs/exec";
 
     const DEFAULT_WA_UNPAID_TPL = "Halo *{nama}* ({wilayah}),\nBerikut rincian tagihan WiFi *{usaha}*:\nNo. Invoice: *{no_inv}*\nRincian:\n{items}\n*Total Tagihan: {total}*\n\nPembayaran dapat melalui: {rekening}\nTerima kasih.";
     const DEFAULT_WA_PAID_TPL = "Terima kasih *{nama}* ({wilayah}),\nPembayaran WiFi *{usaha}* telah kami terima (*LUNAS*).\nNo. Struk: *{no_inv}*\nRincian:\n{items}\n*Total Dibayar: {total}*\n\nSemoga layanan internet selalu lancar.";
@@ -1368,9 +1383,12 @@
           ],
           waUnpaidTpl: DEFAULT_WA_UNPAID_TPL,
           waPaidTpl: DEFAULT_WA_PAID_TPL,
-          gsheetUrl: "",
+          gsheetUrl: DEFAULT_GSHEET_URL,
           authUser: "admin",
-          authPass: "123456"
+          authPass: "123456",
+          users: [
+            { id: 1, username: "admin", password: "123456", role: "ADMIN", pjName: "" }
+          ]
         },
         pemasukan: [],
         pengeluaran: [],
@@ -1396,10 +1414,24 @@
         if (!raw) return createBlankState();
         const parsed = JSON.parse(raw);
         const def = createBlankState();
+        const mergedSettings = {
+          ...def.settings,
+          ...(parsed.settings || {}),
+          gsheetUrl: (parsed.settings && parsed.settings.gsheetUrl) || DEFAULT_GSHEET_URL
+        };
+        if (!Array.isArray(mergedSettings.users) || !mergedSettings.users.length) {
+          mergedSettings.users = [{
+            id: 1,
+            username: mergedSettings.authUser || "admin",
+            password: mergedSettings.authPass || "123456",
+            role: "ADMIN",
+            pjName: ""
+          }];
+        }
         return {
           ...def,
           ...parsed,
-          settings: { ...def.settings, ...(parsed.settings || {}) }
+          settings: mergedSettings
         };
       } catch (e) {
         return createBlankState();
@@ -1485,15 +1517,98 @@
       document.body.removeChild(ta);
     }
 
-    // AUTHENTICATION
+    // AUTHENTICATION & ROLE-BASED ACCESS
+    const ROLE_PERMS = {
+      ADMIN: ["dashboard", "pemasukan", "pengeluaran", "pelanggan", "invoice", "inventaris", "garansi"],
+      KASIR: ["dashboard", "pemasukan", "pengeluaran", "pelanggan", "invoice"],
+      TEKNISI: ["pelanggan", "inventaris", "garansi"]
+    };
+
+    function getUsersList() {
+      if (!Array.isArray(appState.settings.users) || !appState.settings.users.length) {
+        appState.settings.users = [{
+          id: 1,
+          username: appState.settings.authUser || "admin",
+          password: appState.settings.authPass || "123456",
+          role: "ADMIN",
+          pjName: ""
+        }];
+      }
+      return appState.settings.users;
+    }
+
+    function getCurrentSession() {
+      const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+      if (!raw) return null;
+      if (raw === "1") return { username: appState.settings.authUser || "admin", role: "ADMIN", pjName: "" };
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.username && parsed.role) return parsed;
+      } catch (e) {}
+      return null;
+    }
+
+    function getAllowedTabs() {
+      const sess = getCurrentSession();
+      if (!sess) return [];
+      return ROLE_PERMS[sess.role] || ROLE_PERMS.ADMIN;
+    }
+
+    function isAdmin() {
+      const sess = getCurrentSession();
+      return sess && sess.role === "ADMIN";
+    }
+
+    function applyRoleUI() {
+      const sess = getCurrentSession();
+      if (!sess) return;
+      const allowed = getAllowedTabs();
+
+      const userBadge = document.getElementById("header-user-badge");
+      if (userBadge) {
+        userBadge.textContent = `${sess.username} • ${sess.role}`;
+      }
+      const settingsBtn = document.getElementById("btn-open-settings");
+      if (settingsBtn) {
+        settingsBtn.classList.toggle("hidden", sess.role !== "ADMIN");
+      }
+
+      document.querySelectorAll("#desktop-nav .tab-btn").forEach(btn => {
+        btn.classList.toggle("hidden", !allowed.includes(btn.dataset.tab));
+      });
+      document.querySelectorAll("#mobile-bottom-nav .mobile-nav-btn").forEach(btn => {
+        const mt = btn.dataset.mobileTab;
+        const ok = mt === "more" ? (allowed.includes("inventaris") || allowed.includes("garansi")) : allowed.includes(mt);
+        btn.classList.toggle("hidden", !ok);
+      });
+      document.querySelectorAll("[data-more-tab]").forEach(btn => {
+        btn.classList.toggle("hidden", !allowed.includes(btn.dataset.moreTab));
+      });
+      document.querySelectorAll("[data-tile-tab]").forEach(btn => {
+        btn.classList.toggle("hidden", !allowed.includes(btn.dataset.tileTab));
+      });
+
+      if (sess.pjName) {
+        ["in-pj", "out-pj", "inv-pj"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && Array.from(el.options).some(o => o.value === sess.pjName)) el.value = sess.pjName;
+        });
+      }
+
+      if (!allowed.includes(currentTab)) {
+        switchTab(allowed[0]);
+      }
+    }
+
     function checkAuth() {
-      const ok = sessionStorage.getItem(AUTH_SESSION_KEY) === "1";
+      const sess = getCurrentSession();
       const loginEl = document.getElementById("login-screen");
       const appEl = document.getElementById("app-shell");
-      if (ok) {
+      if (sess) {
         loginEl.classList.add("hidden");
         appEl.classList.remove("hidden");
         renderAll();
+        applyRoleUI();
         if (appState.settings.gsheetUrl && navigator.onLine) {
           if (appState.pendingPush) pushAllToGSheet(true);
           else pullAllFromGSheet(true);
@@ -1521,11 +1636,18 @@
       const u = (document.getElementById("login-username").value || "").trim();
       const p = (document.getElementById("login-password").value || "").trim();
       const err = document.getElementById("login-error");
-      if (u === (appState.settings.authUser || "admin") && p === (appState.settings.authPass || "123456")) {
+      const users = getUsersList();
+      const matched = users.find(usr => usr.username.toLowerCase() === u.toLowerCase() && usr.password === p);
+      if (matched) {
         err.classList.add("hidden");
-        sessionStorage.setItem(AUTH_SESSION_KEY, "1");
+        sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+          username: matched.username,
+          role: matched.role || "ADMIN",
+          pjName: matched.pjName || ""
+        }));
+        currentTab = (ROLE_PERMS[matched.role] || ROLE_PERMS.ADMIN)[0];
         checkAuth();
-        showToast("Selamat datang, " + u + "!", "success");
+        showToast(`Selamat datang, ${matched.username} (${matched.role})!`, "success");
       } else {
         err.textContent = "Username atau Password / PIN salah.";
         err.classList.remove("hidden");
@@ -1539,6 +1661,11 @@
 
     // NAVIGATION
     function switchTab(tabName) {
+      const allowed = getAllowedTabs();
+      if (allowed.length && !allowed.includes(tabName)) {
+        showToast("Akses menu dibatasi untuk role Anda", "error");
+        tabName = allowed[0];
+      }
       currentTab = tabName;
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
       const activePanel = document.getElementById(`tab-${tabName}`);
@@ -1630,7 +1757,9 @@
       const pureOpex = (appState.pengeluaran || []).filter(o => o.kategori !== "SETORAN INTERNAL");
       const opexMurni = pureOpex.reduce((s, o) => s + (Number(o.nominal) || 0), 0);
 
-      const capex = (appState.belanja || []).reduce((s, b) => s + (Number(b.jumlah) || 0), 0);
+      const capexBelanja = (appState.belanja || []).reduce((s, b) => s + (Number(b.jumlah) || 0), 0);
+      const capexRab = (appState.rab || []).filter(r => r.status === "SUDAH DIBELI").reduce((s, r) => s + (Number(r.harga) || 0), 0);
+      const capex = capexBelanja + capexRab;
       const labaOps = revMurni - opexMurni;
       const surplusKas = labaOps - capex;
       const margin = revMurni > 0 ? ((labaOps / revMurni) * 100).toFixed(1) : "0.0";
@@ -1760,7 +1889,7 @@
       const cust = (appState.pelanggan || []).find(pl => pl.nama.toLowerCase() === item.nama.toLowerCase());
       const inv = {
         id: Date.now() + 1,
-        invNo: `STR-${String((appState.invoices || []).length + 1).padStart(3, "0")}`,
+        invNo: getNextInvoiceNo("STR"),
         date: item.tanggal,
         custName: item.nama,
         custWa: cust ? cust.wa : "",
@@ -1906,7 +2035,7 @@
       const cust = (appState.pelanggan || []).find(pl => pl.nama.toLowerCase() === p.nama.toLowerCase());
       const inv = {
         id: Date.now(),
-        invNo: `STR-${String((appState.invoices || []).length + 1).padStart(3, "0")}`,
+        invNo: getNextInvoiceNo("STR"),
         date: p.tanggal,
         custName: p.nama,
         custWa: cust ? cust.wa : "",
@@ -2036,11 +2165,41 @@
       });
     }
 
+    function getActivePeriodPrefix() {
+      const months = {
+        januari: "01", februari: "02", maret: "03", april: "04", mei: "05", juni: "06",
+        juli: "07", agustus: "08", september: "09", oktober: "10", november: "11", desember: "12"
+      };
+      const p = (appState.settings.period || "").toLowerCase();
+      const match = p.match(/(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\s+(\d{4})/);
+      if (match) return `${match[2]}-${months[match[1]]}`;
+      return "";
+    }
+
+    function getNextInvoiceNo(prefix = "INV") {
+      let maxNum = 0;
+      const re = new RegExp(`^${prefix}-(\\d+)$`, "i");
+      (appState.invoices || []).forEach(inv => {
+        const m = String(inv.invNo || "").match(re);
+        if (m) maxNum = Math.max(maxNum, Number(m[1]) || 0);
+      });
+      return `${prefix}-${String(maxNum + 1).padStart(3, "0")}`;
+    }
+
     // DAFTAR PELANGGAN HANDLERS
     function isPelangganPaidThisMonth(pl) {
       const target = (pl.nama || "").trim().toLowerCase();
-      const paidInc = (appState.pemasukan || []).some(p => !p.isNonProduk && p.nama.trim().toLowerCase() === target);
-      const paidInv = (appState.invoices || []).some(i => i.status === "LUNAS" && i.custName.trim().toLowerCase() === target);
+      const ym = getActivePeriodPrefix();
+      const paidInc = (appState.pemasukan || []).some(p =>
+        !p.isNonProduk &&
+        p.nama.trim().toLowerCase() === target &&
+        (!ym || String(p.tanggal || "").startsWith(ym))
+      );
+      const paidInv = (appState.invoices || []).some(i =>
+        i.status === "LUNAS" &&
+        i.custName.trim().toLowerCase() === target &&
+        (!ym || String(i.date || "").startsWith(ym))
+      );
       return paidInc || paidInv;
     }
 
@@ -2210,7 +2369,7 @@
       if (!pl) return;
       const inv = {
         id: Date.now(),
-        invNo: `INV-${String((appState.invoices || []).length + 1).padStart(3, "0")}`,
+        invNo: getNextInvoiceNo("INV"),
         date: todayISO(),
         custName: pl.nama,
         custWa: pl.wa || "",
@@ -2233,11 +2392,11 @@
         return;
       }
       showConfirm("Buat Tagihan Bulanan Massal", `Buat ${targets.length} draf invoice BELUM LUNAS untuk pelanggan PPPoE yang belum bayar bulan ini?`, () => {
-        let seq = (appState.invoices || []).length + 1;
-        targets.forEach(pl => {
+        const baseId = Date.now() * 1000;
+        targets.forEach((pl, idx) => {
           appState.invoices.unshift({
-            id: Date.now() + seq,
-            invNo: `INV-${String(seq).padStart(3, "0")}`,
+            id: baseId + idx,
+            invNo: getNextInvoiceNo("INV"),
             date: todayISO(),
             custName: pl.nama,
             custWa: pl.wa || "",
@@ -2247,7 +2406,6 @@
             pj: pl.pj || "SOFFAN",
             syncedToIncome: false
           });
-          seq++;
         });
         saveState();
         renderAll();
@@ -2305,7 +2463,7 @@
       });
       return {
         id: Date.now(),
-        invNo: (document.getElementById("inv-no").value || `INV-${String((appState.invoices || []).length + 1).padStart(3, "0")}`).trim(),
+        invNo: (document.getElementById("inv-no").value || getNextInvoiceNo("INV")).trim(),
         date: document.getElementById("inv-date").value || todayISO(),
         custName: (document.getElementById("inv-cust-name").value || "").trim().toUpperCase(),
         custWa: normalizeWA(document.getElementById("inv-cust-wa").value),
@@ -2346,7 +2504,7 @@
       appState.invoices.unshift(inv);
       saveState();
       renderAll();
-      document.getElementById("inv-no").value = `INV-${String(appState.invoices.length + 1).padStart(3, "0")}`;
+      document.getElementById("inv-no").value = getNextInvoiceNo("INV");
       showToast("Invoice tersimpan", "success");
       return inv;
     }
@@ -2531,13 +2689,14 @@
 
       document.getElementById("rab-list").innerHTML = (appState.rab || []).map(r => {
         const done = r.status === "SUDAH DIBELI";
+        const hargaInfo = Number(r.harga) > 0 ? ` &bull; ${formatRp(r.harga)}` : "";
         return `
-          <div onclick="toggleRabStatus(${r.id})" class="cursor-pointer p-2.5 rounded-xl border ${done ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/50'} flex items-center justify-between">
-            <div>
-              <p class="text-xs font-bold ${done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(r.nama)}</p>
-              <p class="text-[10px] text-slate-500">Jumlah: ${escapeHtml(r.qty)}</p>
+          <div onclick="toggleRabStatus(${r.id})" class="cursor-pointer p-2.5 rounded-xl border ${done ? 'border-emerald-200 bg-emerald-50/50' : 'border-amber-200 bg-amber-50/50'} flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold truncate ${done ? 'line-through text-slate-400' : 'text-slate-800'}">${escapeHtml(r.nama)}</p>
+              <p class="text-[10px] text-slate-500">Jumlah: ${escapeHtml(r.qty)}${hargaInfo}</p>
             </div>
-            <span class="px-2 py-0.5 text-[10px] font-bold rounded-md ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${escapeHtml(r.status)}</span>
+            <span class="px-2 py-0.5 text-[10px] font-bold rounded-md shrink-0 ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${escapeHtml(r.status)}</span>
           </div>
         `;
       }).join("");
@@ -2558,7 +2717,7 @@
       if (idx === -1) return;
       appState.rab[idx].status = appState.rab[idx].status === "SUDAH DIBELI" ? "BELUM DI BELI" : "SUDAH DIBELI";
       saveState();
-      renderInventarisTable();
+      renderAll();
     }
 
     document.getElementById("form-rab").addEventListener("submit", function (e) {
@@ -2567,12 +2726,14 @@
         id: Date.now(),
         nama: document.getElementById("rab-nama").value.trim().toUpperCase(),
         qty: document.getElementById("rab-qty").value.trim() || "1 unit",
+        harga: Number(document.getElementById("rab-harga").value) || 0,
         status: "BELUM DI BELI"
       });
       saveState();
-      renderInventarisTable();
+      renderAll();
       document.getElementById("rab-nama").value = "";
       document.getElementById("rab-qty").value = "";
+      document.getElementById("rab-harga").value = "";
     });
 
     // GARANSI & KENDALA
@@ -2639,14 +2800,102 @@
     }
 
     // SETTINGS & GOOGLE SHEETS SYNC
+    function renderSettingsUsersList() {
+      const listEl = document.getElementById("settings-users-list");
+      const pjSel = document.getElementById("new-user-pj");
+      if (pjSel) {
+        const pjs = appState.settings.pjList || [];
+        pjSel.innerHTML = `<option value="">PJ: Semua</option>` + pjs.map(pj => `<option value="${escapeHtml(pj)}">${escapeHtml(pj)}</option>`).join("");
+      }
+      if (!listEl) return;
+      const users = getUsersList();
+      const roleColors = {
+        ADMIN: "bg-violet-100 text-[#4325D3]",
+        KASIR: "bg-emerald-100 text-emerald-800",
+        TEKNISI: "bg-amber-100 text-amber-800"
+      };
+      listEl.innerHTML = users.map(u => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F8F7FC] border border-violet-100 text-xs">
+          <div class="min-w-0 flex items-center gap-2">
+            <span class="font-extrabold text-[#0B0A1F] truncate">${escapeHtml(u.username)}</span>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${roleColors[u.role] || roleColors.ADMIN}">${escapeHtml(u.role)}</span>
+            ${u.pjName ? `<span class="text-[10px] text-slate-500 font-semibold">PJ: ${escapeHtml(u.pjName)}</span>` : ""}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="prefillEditUser(${u.id})" class="px-2 py-1 text-[10px] font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg">Edit</button>
+            <button type="button" onclick="deleteUserAccount(${u.id})" class="px-2 py-1 text-[10px] font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-lg">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function prefillEditUser(id) {
+      const u = getUsersList().find(x => x.id === id);
+      if (!u) return;
+      document.getElementById("new-user-name").value = u.username;
+      document.getElementById("new-user-pass").value = u.password;
+      document.getElementById("new-user-role").value = u.role || "ADMIN";
+      document.getElementById("new-user-pj").value = u.pjName || "";
+    }
+
+    function addOrUpdateUser() {
+      const username = (document.getElementById("new-user-name").value || "").trim();
+      const password = (document.getElementById("new-user-pass").value || "").trim();
+      const role = document.getElementById("new-user-role").value || "KASIR";
+      const pjName = document.getElementById("new-user-pj").value || "";
+      if (!username || !password) {
+        showToast("Isi username dan password / PIN terlebih dahulu", "error");
+        return;
+      }
+      const users = getUsersList();
+      const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
+      if (idx !== -1) {
+        const adminCount = users.filter(u => u.role === "ADMIN").length;
+        if (users[idx].role === "ADMIN" && role !== "ADMIN" && adminCount <= 1) {
+          showToast("Minimal harus ada 1 akun ADMIN", "error");
+          return;
+        }
+        users[idx] = { ...users[idx], username, password, role, pjName };
+      } else {
+        users.push({ id: Date.now(), username, password, role, pjName });
+      }
+      const primaryAdmin = users.find(u => u.role === "ADMIN");
+      if (primaryAdmin) {
+        appState.settings.authUser = primaryAdmin.username;
+        appState.settings.authPass = primaryAdmin.password;
+      }
+      saveState();
+      renderSettingsUsersList();
+      document.getElementById("new-user-name").value = "";
+      document.getElementById("new-user-pass").value = "";
+      showToast(`User ${username} (${role}) tersimpan`, "success");
+    }
+
+    function deleteUserAccount(id) {
+      const users = getUsersList();
+      const target = users.find(u => u.id === id);
+      if (!target) return;
+      if (target.role === "ADMIN" && users.filter(u => u.role === "ADMIN").length <= 1) {
+        showToast("Minimal harus tersisa 1 akun ADMIN", "error");
+        return;
+      }
+      appState.settings.users = users.filter(u => u.id !== id);
+      saveState();
+      renderSettingsUsersList();
+      showToast(`User ${target.username} dihapus`, "info");
+    }
+
     function openSettingsModal() {
+      if (!isAdmin()) {
+        showToast("Hanya ADMIN yang dapat membuka Pengaturan", "error");
+        return;
+      }
       document.getElementById("set-biz-name").value = appState.settings.bizName || "ABD NET";
       document.getElementById("set-period").value = appState.settings.period || "Desember 2026";
       document.getElementById("set-biz-wa").value = appState.settings.bizWa || "";
       document.getElementById("set-biz-payment").value = appState.settings.bizPayment || "";
       document.getElementById("set-gsheet-url").value = appState.settings.gsheetUrl || "";
-      document.getElementById("set-auth-user").value = appState.settings.authUser || "admin";
-      document.getElementById("set-auth-pass").value = appState.settings.authPass || "123456";
+      renderSettingsUsersList();
       const m = document.getElementById("settings-modal");
       m.classList.remove("hidden");
       m.classList.add("flex");
@@ -2663,11 +2912,7 @@
       appState.settings.period = document.getElementById("set-period").value.trim() || "Desember 2026";
       appState.settings.bizWa = normalizeWA(document.getElementById("set-biz-wa").value);
       appState.settings.bizPayment = document.getElementById("set-biz-payment").value.trim();
-      appState.settings.gsheetUrl = document.getElementById("set-gsheet-url").value.trim();
-      const newUser = document.getElementById("set-auth-user").value.trim();
-      const newPass = document.getElementById("set-auth-pass").value.trim();
-      if (newUser) appState.settings.authUser = newUser;
-      if (newPass) appState.settings.authPass = newPass;
+      appState.settings.gsheetUrl = document.getElementById("set-gsheet-url").value.trim() || DEFAULT_GSHEET_URL;
       saveState();
       renderAll();
       closeSettingsModal();
@@ -2736,7 +2981,11 @@
           const def = createBlankState();
           appState = { ...def, ...json.data, settings: { ...def.settings, ...(json.data.settings || {}), gsheetUrl: url }, pendingPush: false };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          if (!Array.isArray(appState.settings.users) || !appState.settings.users.length) {
+            appState.settings.users = [{ id: 1, username: appState.settings.authUser || 'admin', password: appState.settings.authPass || '123456', role: 'ADMIN', pjName: '' }];
+          }
           renderAll();
+          applyRoleUI();
           if (!silent) showToast("Data terbaru berhasil diambil dari Google Sheets", "success");
         }
       } catch (e) {
@@ -2794,23 +3043,7 @@
       if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
 
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-        const swCode = `
-          const CACHE = 'abdnet-v1';
-          self.addEventListener('install', e => { self.skipWaiting(); });
-          self.addEventListener('activate', e => { e.waitUntil(clients.claim()); });
-          self.addEventListener('fetch', e => {
-            if (e.request.method !== 'GET') return;
-            e.respondWith(
-              fetch(e.request).then(res => {
-                const clone = res.clone();
-                caches.open(CACHE).then(c => c.put(e.request, clone));
-                return res;
-              }).catch(() => caches.match(e.request))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
       }
     }
 
@@ -2841,7 +3074,7 @@
       setVal("out-tanggal", todayISO());
       setVal("inv-date", todayISO());
       setVal("gar-mulai", todayISO());
-      setVal("inv-no", `INV-${String((appState.invoices || []).length + 1).padStart(3, "0")}`);
+      setVal("inv-no", getNextInvoiceNo("INV"));
       populateSelects();
       onIncomeProductChange();
       addInvoiceItemRow("PPOE/Rumahan", 1, 150000);
