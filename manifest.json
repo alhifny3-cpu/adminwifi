@@ -1,0 +1,19 @@
+{
+  "name": "ABD NET Admin",
+  "short_name": "ABD NET",
+  "description": "Pembukuan, Pelanggan, Inventaris & Invoice WA ABD NET",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F2FA",
+  "theme_color": "#4325D3",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
