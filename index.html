@@ -171,7 +171,7 @@
               <button type="button" id="sync-status-badge" onclick="manualSyncNow()" class="px-2 py-0.5 text-[10px] font-extrabold bg-emerald-100 text-emerald-700 rounded-full shrink-0 hover:brightness-95 transition" title="Klik untuk sinkronisasi manual">SYNC OK</button>
               <span id="header-user-badge" class="px-2 py-0.5 text-[10px] font-extrabold bg-violet-100 text-[#4325D3] rounded-full shrink-0">ADMIN</span>
             </div>
-            <p class="text-[11px] text-slate-500 font-medium truncate">Periode: <span id="header-period" class="text-[#4325D3] font-bold">Desember 2026</span></p>
+            <p class="text-[11px] text-slate-500 font-medium truncate">Periode: <span id="header-period" class="text-[#4325D3] font-bold">-</span></p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -1085,7 +1085,10 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Periode Bulan Aktif</label>
-            <input type="text" id="set-period" class="w-full px-3 py-2 text-xs bg-[#F8F7FC] border border-violet-200 rounded-xl">
+            <div class="flex gap-1.5">
+              <input type="text" id="set-period" class="flex-1 px-3 py-2 text-xs bg-[#F8F7FC] border border-violet-200 rounded-xl">
+              <button type="button" onclick="document.getElementById('set-period').value = currentPeriodLabel()" class="px-2.5 py-2 text-[11px] font-bold bg-[#EDE9FE] hover:bg-violet-200 text-[#4325D3] rounded-xl whitespace-nowrap">Bulan Ini</button>
+            </div>
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">No. WA Admin Usaha</label>
@@ -1358,6 +1361,12 @@
       return list;
     }
 
+    function currentPeriodLabel() {
+      const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const d = new Date();
+      return `${months[d.getMonth()]} ${d.getFullYear()}`;
+    }
+
     function todayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1383,7 +1392,7 @@
       return {
         settings: {
           bizName: "ABD NET",
-          period: "Desember 2026",
+          period: currentPeriodLabel(),
           bizWa: "6281234567890",
           bizPayment: "DANA 0812-3456-7890 a.n. SOFFAN / Tunai ke PJ Wilayah",
           pjList: ["SOFFAN", "DANA-SOFFAN", "MAHBUB", "MASTUM", "USTADZ"],
@@ -1813,7 +1822,7 @@
       };
 
       setTextSafe("header-biz-name", appState.settings.bizName || "ABD NET");
-      setTextSafe("header-period", appState.settings.period || "Desember 2026");
+      setTextSafe("header-period", appState.settings.period || currentPeriodLabel());
 
       const realSales = (appState.pemasukan || []).filter(p => !p.isNonProduk);
       const revMurni = realSales.reduce((s, p) => s + (Number(p.harga) || 0) * (Number(p.jumlah) || 1), 0);
@@ -2955,7 +2964,7 @@
         return;
       }
       document.getElementById("set-biz-name").value = appState.settings.bizName || "ABD NET";
-      document.getElementById("set-period").value = appState.settings.period || "Desember 2026";
+      document.getElementById("set-period").value = appState.settings.period || currentPeriodLabel();
       document.getElementById("set-biz-wa").value = appState.settings.bizWa || "";
       document.getElementById("set-biz-payment").value = appState.settings.bizPayment || "";
       document.getElementById("set-gsheet-url").value = appState.settings.gsheetUrl || "";
@@ -2973,7 +2982,7 @@
 
     function saveSettingsForm() {
       appState.settings.bizName = document.getElementById("set-biz-name").value.trim() || "ABD NET";
-      appState.settings.period = document.getElementById("set-period").value.trim() || "Desember 2026";
+      appState.settings.period = document.getElementById("set-period").value.trim() || currentPeriodLabel();
       appState.settings.bizWa = normalizeWA(document.getElementById("set-biz-wa").value);
       appState.settings.bizPayment = document.getElementById("set-biz-payment").value.trim();
       appState.settings.gsheetUrl = document.getElementById("set-gsheet-url").value.trim() || DEFAULT_GSHEET_URL;
@@ -3202,6 +3211,7 @@
       setVal("inv-date", todayISO());
       setVal("gar-mulai", todayISO());
       setVal("inv-no", getNextInvoiceNo("INV"));
+      const hp = document.getElementById("header-period"); if (hp) hp.textContent = appState.settings.period || currentPeriodLabel();
       populateSelects();
       onIncomeProductChange();
       addInvoiceItemRow("PPOE/Rumahan", 1, 150000);
