@@ -171,7 +171,18 @@
               <button type="button" id="sync-status-badge" onclick="manualSyncNow()" class="px-2 py-0.5 text-[10px] font-extrabold bg-emerald-100 text-emerald-700 rounded-full shrink-0 hover:brightness-95 transition" title="Klik untuk sinkronisasi manual">SYNC OK</button>
               <span id="header-user-badge" class="px-2 py-0.5 text-[10px] font-extrabold bg-violet-100 text-[#4325D3] rounded-full shrink-0">ADMIN</span>
             </div>
-            <p class="text-[11px] text-slate-500 font-medium truncate">Periode: <span id="header-period" class="text-[#4325D3] font-bold">-</span></p>
+            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+              <div class="inline-flex items-center gap-1 text-[11px] text-slate-500 font-medium">
+                <span>Periode:</span>
+                <select id="header-period-select" onchange="changeActivePeriod(this.value)" title="Pilih Bulan Pembukuan (data bulan lalu tetap tersimpan)" class="px-1.5 py-0.5 text-[11px] font-extrabold text-[#4325D3] bg-violet-50 border border-violet-200 rounded-lg outline-none focus:border-[#4325D3] cursor-pointer"></select>
+              </div>
+              <span class="text-slate-300 text-[10px]">&bull;</span>
+              <div id="branch-switcher-wrap" class="inline-flex items-center gap-1">
+                <select id="book-switcher" onchange="switchBook(this.value)" title="Pilih Cabang / Pencatatan" class="max-w-[140px] sm:max-w-[180px] px-2 py-0.5 text-[10px] font-extrabold bg-white border border-violet-200 text-[#4325D3] rounded-lg outline-none focus:border-[#4325D3] cursor-pointer"></select>
+                <button type="button" id="btn-add-book" onclick="openNewBookModal()" title="Tambah / Kelola Cabang Baru" class="px-1.5 py-0.5 text-[10px] font-black bg-[#4325D3] hover:bg-[#351BB5] text-white rounded-lg leading-tight transition">+</button>
+              </div>
+              <span id="branch-locked-badge" class="hidden px-2 py-0.5 text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200 rounded-lg truncate max-w-[150px]">Cabang</span>
+            </div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -770,7 +781,7 @@
           <div class="flex-span-2 lg:col-span-2 soft-card p-4 sm:p-5 rounded-3xl space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="text-sm font-extrabold text-[#0B0A1F]">Inventaris Modem & Perangkat (50 Unit)</h3>
+                <h3 class="text-sm font-extrabold text-[#0B0A1F]">Inventaris Modem & Perangkat</h3>
                 <p id="inv-modem-summary" class="text-xs text-slate-500">Memuat stok...</p>
               </div>
               <input type="text" id="filter-modem-search" oninput="renderInventarisTable()" placeholder="Cari modem / posisi..." class="w-full sm:w-48 px-3 py-1.5 text-xs bg-[#F8F7FC] border border-violet-200/80 rounded-xl outline-none">
@@ -1065,6 +1076,40 @@
     </div>
   </div>
 
+  <!-- MODAL: TAMBAH / KELOLA PENCATATAN (MULTI-BUKU) -->
+  <div id="new-book-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-violet-100 max-w-md w-full p-5 animate-fade max-h-[92vh] overflow-y-auto custom-scrollbar space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-violet-100">
+        <div>
+          <h3 class="text-sm font-extrabold text-[#0B0A1F]">Kelola & Tambah Pencatatan Baru</h3>
+          <p class="text-[11px] text-slate-500">Buat buku usaha terpisah mulai kosong dari nol</p>
+        </div>
+        <button type="button" onclick="closeNewBookModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+
+      <form id="form-new-book" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Pencatatan / Usaha Baru</label>
+          <input type="text" id="new-book-name" required placeholder="Contoh: Cabang 2, Konter HP, Air Galon..." class="w-full px-3 py-2 text-xs bg-[#F8F7FC] border border-violet-200 rounded-xl outline-none focus:border-[#4325D3]">
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-600 mb-1">URL Google Sheets Web App (Opsional)</label>
+          <input type="url" id="new-book-gsheet" placeholder="Kosongkan jika belum dihubungkan ke Sheet baru..." class="w-full px-3 py-2 text-xs font-mono bg-[#F8F7FC] border border-violet-200 rounded-xl outline-none focus:border-[#4325D3]">
+          <p class="text-[10px] text-slate-400 mt-1">Gunakan URL Sheet berbeda agar tidak menimpa data ABD NET.</p>
+        </div>
+        <div class="p-2.5 rounded-xl bg-violet-50 border border-violet-100 text-[11px] text-[#4325D3]">
+          Data pencatatan baru dimulai <b>kosong dari nol</b> (0 pelanggan, 0 transaksi, 0 invoice, 0 modem, 0 garansi) dengan seluruh fitur yang sama.
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-[#4325D3] hover:bg-[#351BB5] text-white text-xs font-bold rounded-2xl transition shadow-sm">+ Buat & Buka Pencatatan Baru</button>
+      </form>
+
+      <div class="pt-3 border-t border-violet-100 space-y-2">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Daftar Pencatatan Tersimpan</p>
+        <div id="books-manage-list" class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: PENGATURAN LENGKAP -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl shadow-2xl border border-violet-100 max-w-2xl w-full p-5 sm:p-6 animate-fade max-h-[92vh] overflow-y-auto custom-scrollbar space-y-5">
@@ -1126,13 +1171,16 @@
         <div id="settings-users-list" class="space-y-2 max-h-44 overflow-y-auto custom-scrollbar"></div>
         <div class="p-3 rounded-2xl bg-[#F8F7FC] border border-violet-200/80 space-y-2">
           <p class="text-[11px] font-bold text-slate-700">Tambah atau Perbarui User</p>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
             <input type="text" id="new-user-name" placeholder="Username" class="px-2.5 py-1.5 text-xs bg-white border border-violet-200 rounded-xl outline-none">
             <input type="text" id="new-user-pass" placeholder="Password / PIN" class="px-2.5 py-1.5 text-xs bg-white border border-violet-200 rounded-xl outline-none">
             <select id="new-user-role" class="px-2.5 py-1.5 text-xs bg-white border border-violet-200 rounded-xl outline-none">
               <option value="ADMIN">ADMIN (Semua)</option>
               <option value="KASIR">KASIR (Kas & WA)</option>
               <option value="TEKNISI">TEKNISI (Modem & Garansi)</option>
+            </select>
+            <select id="new-user-branch" class="px-2.5 py-1.5 text-xs bg-white border border-violet-200 rounded-xl outline-none">
+              <option value="ALL">Semua Cabang</option>
             </select>
             <select id="new-user-pj" class="px-2.5 py-1.5 text-xs bg-white border border-violet-200 rounded-xl outline-none">
               <option value="">PJ: Semua</option>
@@ -1155,6 +1203,9 @@
   <script>
     const STORAGE_KEY = "abd_net_admin_v5";
     const AUTH_SESSION_KEY = "abd_net_auth_ok_v5";
+    const BOOKS_KEY = "abd_net_books_v1";
+    const ACTIVE_BOOK_KEY = "abd_net_active_book_v1";
+    const GLOBAL_USERS_KEY = "abd_net_global_users_v1";
     const DEFAULT_GSHEET_URL = "https://script.google.com/macros/s/AKfycbxLdO2tBVGUipbJ6Ok-iOOoJo5E3MuiN8FDHuoXnHJSYEedLlhbQKgS4ji2LfdsTlbs/exec";
 
     const DEFAULT_WA_UNPAID_TPL = "Halo *{nama}* ({wilayah}),\nBerikut rincian tagihan WiFi *{usaha}*:\nNo. Invoice: *{no_inv}*\nRincian:\n{items}\n*Total Tagihan: {total}*\n\nPembayaran dapat melalui: {rekening}\nTerima kasih.";
@@ -1433,16 +1484,90 @@
       };
     }
 
-    function loadState() {
+    function getBooksList() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createBlankState();
+        const raw = localStorage.getItem(BOOKS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed) && parsed.length) {
+          if (!parsed.some(b => b.id === "default")) {
+            parsed.unshift({ id: "default", name: "ABD NET", storageKey: STORAGE_KEY, isDefault: true });
+          }
+          return parsed;
+        }
+      } catch (e) {}
+      return [{ id: "default", name: "ABD NET", storageKey: STORAGE_KEY, isDefault: true }];
+    }
+
+    function saveBooksList(list) {
+      localStorage.setItem(BOOKS_KEY, JSON.stringify(list));
+    }
+
+    function getActiveBookId() {
+      const id = localStorage.getItem(ACTIVE_BOOK_KEY) || "default";
+      const books = getBooksList();
+      return books.some(b => b.id === id) ? id : "default";
+    }
+
+    function getActiveBook() {
+      const id = getActiveBookId();
+      return getBooksList().find(b => b.id === id) || getBooksList()[0];
+    }
+
+    function getActiveStorageKey() {
+      return getActiveBook().storageKey || STORAGE_KEY;
+    }
+
+    function createEmptyBookState(bookName, gsheetUrl = "") {
+      const currentUsers = (typeof appState !== "undefined" && appState && appState.settings && Array.isArray(appState.settings.users) && appState.settings.users.length)
+        ? appState.settings.users.map(u => ({ ...u }))
+        : [{ id: 1, username: "admin", password: "123456", role: "ADMIN", pjName: "" }];
+      const primaryAdmin = currentUsers.find(u => u.role === "ADMIN") || currentUsers[0];
+      return {
+        settings: {
+          bizName: bookName || "Pencatatan Baru",
+          period: currentPeriodLabel(),
+          bizWa: "",
+          bizPayment: "",
+          pjList: ["ADMIN"],
+          products: [
+            { name: "Penjualan Umum", price: 0, isNonProduk: false },
+            { name: "Jasa / Layanan", price: 0, isNonProduk: false },
+            { name: "SETORAN INTERNAL", price: 0, isNonProduk: true }
+          ],
+          waUnpaidTpl: DEFAULT_WA_UNPAID_TPL,
+          waPaidTpl: DEFAULT_WA_PAID_TPL,
+          gsheetUrl: (gsheetUrl || "").trim(),
+          authUser: primaryAdmin.username || "admin",
+          authPass: primaryAdmin.password || "123456",
+          users: currentUsers
+        },
+        pemasukan: [],
+        pengeluaran: [],
+        belanja: [],
+        pelanggan: [],
+        invoices: [],
+        inventaris: [],
+        rab: [],
+        garansi: [],
+        updatedAt: Date.now(),
+        pendingPush: false
+      };
+    }
+
+    function loadState() {
+      const activeBook = getActiveBook();
+      const isDef = activeBook.isDefault || activeBook.id === "default";
+      try {
+        const raw = localStorage.getItem(activeBook.storageKey);
+        if (!raw) return isDef ? createBlankState() : createEmptyBookState(activeBook.name, "");
         const parsed = JSON.parse(raw);
-        const def = createBlankState();
+        const def = isDef ? createBlankState() : createEmptyBookState(activeBook.name, "");
         const mergedSettings = {
           ...def.settings,
           ...(parsed.settings || {}),
-          gsheetUrl: (parsed.settings && parsed.settings.gsheetUrl) || DEFAULT_GSHEET_URL
+          gsheetUrl: isDef
+            ? ((parsed.settings && parsed.settings.gsheetUrl) || DEFAULT_GSHEET_URL)
+            : ((parsed.settings && parsed.settings.gsheetUrl) || "")
         };
         if (!Array.isArray(mergedSettings.users) || !mergedSettings.users.length) {
           mergedSettings.users = [{
@@ -1459,8 +1584,101 @@
           settings: mergedSettings
         };
       } catch (e) {
-        return createBlankState();
+        return isDef ? createBlankState() : createEmptyBookState(activeBook.name, "");
       }
+    }
+
+    function renderBookSwitcher() {
+      const sel = document.getElementById("book-switcher");
+      const books = getBooksList();
+      const activeId = getActiveBookId();
+      if (sel) {
+        sel.innerHTML = books.map(b => `<option value="${escapeHtml(b.id)}" ${b.id === activeId ? "selected" : ""}>${escapeHtml(b.name)}</option>`).join("");
+      }
+      const listEl = document.getElementById("books-manage-list");
+      if (listEl) {
+        listEl.innerHTML = books.map(b => {
+          const isActive = b.id === activeId;
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${isActive ? 'bg-violet-50 border-violet-300' : 'bg-[#F8F7FC] border-violet-100'} text-xs">
+              <div class="min-w-0">
+                <p class="font-extrabold text-[#0B0A1F] truncate">${escapeHtml(b.name)}</p>
+                <p class="text-[10px] text-slate-500">${b.isDefault ? 'Buku Utama' : 'Buku Tambahan'}${isActive ? ' &bull; Aktif' : ''}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                ${!isActive ? `<button type="button" onclick="switchBook('${escapeHtml(b.id)}'); closeNewBookModal();" class="px-2.5 py-1 text-[10px] font-bold bg-[#4325D3] text-white rounded-lg">Buka</button>` : ''}
+                ${!b.isDefault ? `<button type="button" onclick="deleteBook('${escapeHtml(b.id)}')" class="px-2.5 py-1 text-[10px] font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 rounded-lg">Hapus</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function switchBook(bookId) {
+      const sess = getCurrentSession();
+      if (sess && sess.branchId && sess.branchId !== "ALL" && bookId !== sess.branchId) {
+        showToast("Hanya Admin Utama yang dapat berpindah cabang", "error");
+        renderBookSwitcher();
+        return;
+      }
+      const books = getBooksList();
+      const target = books.find(b => b.id === bookId);
+      if (!target) return;
+      clearTimeout(autoSyncTimer);
+      localStorage.setItem(ACTIVE_BOOK_KEY, target.id);
+      appState = loadState();
+      renderAll();
+      applyRoleUI();
+      if (!appState.settings.gsheetUrl) {
+        updateSyncBadge("offline", "LOKAL");
+      } else if (navigator.onLine) {
+        if (appState.pendingPush) pushAllToGSheet(true).then(() => pullAllFromGSheet(true));
+        else pullAllFromGSheet(true);
+      } else {
+        updateSyncBadge("offline", "OFFLINE");
+      }
+      showToast(`Beralih ke pencatatan: ${target.name}`, "info");
+    }
+
+    function openNewBookModal() {
+      if (!isMainAdmin()) {
+        showToast("Hanya Admin Utama yang dapat menambah atau mengelola cabang", "error");
+        return;
+      }
+      renderBookSwitcher();
+      const m = document.getElementById("new-book-modal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeNewBookModal() {
+      const m = document.getElementById("new-book-modal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function deleteBook(bookId) {
+      if (!isMainAdmin()) {
+        showToast("Hanya Admin Utama yang dapat menghapus cabang", "error");
+        return;
+      }
+      const books = getBooksList();
+      const target = books.find(b => b.id === bookId);
+      if (!target || target.isDefault) return;
+      showConfirm("Hapus Pencatatan", `Seluruh data lokal pada "${target.name}" akan dihapus dari perangkat ini. Lanjutkan?`, () => {
+        localStorage.removeItem(target.storageKey);
+        const remaining = books.filter(b => b.id !== bookId);
+        saveBooksList(remaining);
+        if (getActiveBookId() === bookId) {
+          localStorage.setItem(ACTIVE_BOOK_KEY, "default");
+          appState = loadState();
+          renderAll();
+          applyRoleUI();
+        }
+        renderBookSwitcher();
+        showToast(`Pencatatan "${target.name}" dihapus`, "info");
+      });
     }
 
     let appState = loadState();
@@ -1528,9 +1746,11 @@
         if (appState.settings.gsheetUrl) {
           appState.pendingPush = true;
           updateSyncBadge("pending", "MENUNGGU");
+        } else {
+          updateSyncBadge("offline", "LOKAL");
         }
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      localStorage.setItem(getActiveStorageKey(), JSON.stringify(appState));
       if (!skipAutoPush && appState.settings.gsheetUrl && navigator.onLine) {
         clearTimeout(autoSyncTimer);
         autoSyncTimer = setTimeout(() => { pushAllToGSheet(true); }, 600);
@@ -1599,10 +1819,55 @@
           username: appState.settings.authUser || "admin",
           password: appState.settings.authPass || "123456",
           role: "ADMIN",
-          pjName: ""
+          pjName: "",
+          branchId: "ALL"
         }];
       }
       return appState.settings.users;
+    }
+
+    function getGlobalUsers() {
+      const map = new Map();
+      const addAll = (arr) => {
+        (arr || []).forEach(u => {
+          if (u && u.username) {
+            const normalized = { ...u, branchId: u.branchId || "ALL" };
+            map.set(normalized.username.toLowerCase(), normalized);
+          }
+        });
+      };
+      try {
+        const raw = localStorage.getItem(GLOBAL_USERS_KEY);
+        if (raw) addAll(JSON.parse(raw));
+      } catch (e) {}
+      try {
+        const defRaw = localStorage.getItem(STORAGE_KEY);
+        if (defRaw) {
+          const defParsed = JSON.parse(defRaw);
+          if (defParsed && defParsed.settings && Array.isArray(defParsed.settings.users)) {
+            addAll(defParsed.settings.users);
+          }
+        }
+      } catch (e) {}
+      addAll(getUsersList());
+      return Array.from(map.values());
+    }
+
+    function saveGlobalUsers(users) {
+      localStorage.setItem(GLOBAL_USERS_KEY, JSON.stringify(users || []));
+    }
+
+    function isMainAdmin() {
+      const sess = getCurrentSession();
+      if (!sess) return false;
+      const b = sess.branchId || "ALL";
+      return sess.role === "ADMIN" && b === "ALL";
+    }
+
+    function getBranchNameById(branchId) {
+      if (!branchId || branchId === "ALL") return "Semua Cabang (Utama)";
+      const found = getBooksList().find(b => b.id === branchId);
+      return found ? found.name : branchId;
     }
 
     function getCurrentSession() {
@@ -1636,9 +1901,20 @@
       if (userBadge) {
         userBadge.textContent = `${sess.username} • ${sess.role}`;
       }
+      const mainAdmin = isMainAdmin();
       const settingsBtn = document.getElementById("btn-open-settings");
       if (settingsBtn) {
-        settingsBtn.classList.toggle("hidden", sess.role !== "ADMIN");
+        settingsBtn.classList.toggle("hidden", !mainAdmin);
+      }
+      const switcherWrap = document.getElementById("branch-switcher-wrap");
+      const lockedBadge = document.getElementById("branch-locked-badge");
+      if (switcherWrap) switcherWrap.classList.toggle("hidden", !mainAdmin);
+      if (lockedBadge) {
+        lockedBadge.classList.toggle("hidden", mainAdmin);
+        if (!mainAdmin) lockedBadge.textContent = getActiveBook().name;
+      }
+      if (userBadge) {
+        userBadge.textContent = mainAdmin ? `${sess.username} • UTAMA` : `${sess.username} • ${sess.role}`;
       }
 
       document.querySelectorAll("#desktop-nav .tab-btn").forEach(btn => {
@@ -1673,6 +1949,12 @@
       const loginEl = document.getElementById("login-screen");
       const appEl = document.getElementById("app-shell");
       if (sess) {
+        if (sess.branchId && sess.branchId !== "ALL" && getActiveBookId() !== sess.branchId) {
+          if (getBooksList().some(b => b.id === sess.branchId)) {
+            localStorage.setItem(ACTIVE_BOOK_KEY, sess.branchId);
+            appState = loadState();
+          }
+        }
         loginEl.classList.add("hidden");
         appEl.classList.remove("hidden");
         renderAll();
@@ -1683,6 +1965,8 @@
           } else {
             pullAllFromGSheet(true);
           }
+        } else if (!appState.settings.gsheetUrl) {
+          updateSyncBadge("offline", "LOKAL");
         } else if (!navigator.onLine) {
           updateSyncBadge("offline", "OFFLINE");
         }
@@ -1709,18 +1993,31 @@
       const u = (document.getElementById("login-username").value || "").trim();
       const p = (document.getElementById("login-password").value || "").trim();
       const err = document.getElementById("login-error");
-      const users = getUsersList();
+      const users = getGlobalUsers();
       const matched = users.find(usr => usr.username.toLowerCase() === u.toLowerCase() && usr.password === p);
       if (matched) {
         err.classList.add("hidden");
+        const branchId = matched.branchId || "ALL";
+        if (branchId !== "ALL") {
+          const exists = getBooksList().some(b => b.id === branchId);
+          if (!exists) {
+            err.textContent = "Cabang untuk akun ini tidak ditemukan di perangkat ini.";
+            err.classList.remove("hidden");
+            return;
+          }
+          localStorage.setItem(ACTIVE_BOOK_KEY, branchId);
+          appState = loadState();
+        }
         sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
           username: matched.username,
           role: matched.role || "ADMIN",
-          pjName: matched.pjName || ""
+          pjName: matched.pjName || "",
+          branchId
         }));
         currentTab = (ROLE_PERMS[matched.role] || ROLE_PERMS.ADMIN)[0];
         checkAuth();
-        showToast(`Selamat datang, ${matched.username} (${matched.role})!`, "success");
+        const roleLabel = (matched.role === "ADMIN" && branchId === "ALL") ? "ADMIN UTAMA" : `${matched.role} • ${getBranchNameById(branchId)}`;
+        showToast(`Selamat datang, ${matched.username} (${roleLabel})!`, "success");
       } else {
         err.textContent = "Username atau Password / PIN salah.";
         err.classList.remove("hidden");
@@ -1822,16 +2119,20 @@
       };
 
       setTextSafe("header-biz-name", appState.settings.bizName || "ABD NET");
-      setTextSafe("header-period", appState.settings.period || currentPeriodLabel());
+      renderPeriodSelect();
+      const ym = getActivePeriodPrefix();
+      const periodIn = (appState.pemasukan || []).filter(p => matchesActivePeriod(p.tanggal, ym));
+      const periodOut = (appState.pengeluaran || []).filter(o => matchesActivePeriod(o.tanggal, ym));
+      const periodInv = (appState.invoices || []).filter(i => matchesActivePeriod(i.date, ym));
 
-      const realSales = (appState.pemasukan || []).filter(p => !p.isNonProduk);
+      const realSales = periodIn.filter(p => !p.isNonProduk);
       const revMurni = realSales.reduce((s, p) => s + (Number(p.harga) || 0) * (Number(p.jumlah) || 1), 0);
 
-      const pureOpex = (appState.pengeluaran || []).filter(o => o.kategori !== "SETORAN INTERNAL");
+      const pureOpex = periodOut.filter(o => o.kategori !== "SETORAN INTERNAL");
       const opexMurni = pureOpex.reduce((s, o) => s + (Number(o.nominal) || 0), 0);
 
-      const capexBelanja = (appState.belanja || []).reduce((s, b) => s + (Number(b.jumlah) || 0), 0);
-      const capexRab = (appState.rab || []).filter(r => r.status === "SUDAH DIBELI").reduce((s, r) => s + (Number(r.harga) || 0), 0);
+      const capexBelanja = (appState.belanja || []).filter(b => matchesActivePeriod(b.tanggal, ym)).reduce((s, b) => s + (Number(b.jumlah) || 0), 0);
+      const capexRab = (appState.rab || []).filter(r => r.status === "SUDAH DIBELI" && (r.tanggal ? matchesActivePeriod(r.tanggal, ym) : !ym)).reduce((s, r) => s + (Number(r.harga) || 0), 0);
       const capex = capexBelanja + capexRab;
       const labaOps = revMurni - opexMurni;
       const surplusKas = labaOps - capex;
@@ -1845,10 +2146,10 @@
       setTextSafe("kpi-netcash", formatRp(surplusKas));
       setHtmlSafe("kpi-capex-sub", `Setelah belanja modal ${formatRp(capex)} &bull; <span class="text-emerald-600 font-bold">Margin ${margin}%</span>`);
 
-      const unpaidCount = (appState.invoices || []).filter(i => i.status !== "LUNAS").length;
+      const unpaidCount = periodInv.filter(i => i.status !== "LUNAS").length;
       setTextSafe("badge-unpaid-inv", `${unpaidCount} Tagihan Belum Lunas`);
       setTextSafe("tile-cust-count", `${(appState.pelanggan || []).length} Aktif`);
-      setTextSafe("tile-inv-count", `${(appState.invoices || []).length} Tagihan`);
+      setTextSafe("tile-inv-count", `${periodInv.length} Tagihan`);
       setTextSafe("tile-modem-count", `${(appState.inventaris || []).length} Modem`);
       setTextSafe("tile-gar-count", `${(appState.garansi || []).length} Kendala`);
 
@@ -1856,9 +2157,9 @@
       if (pjBody) {
         pjBody.innerHTML = (appState.settings.pjList || []).map(pj => {
           const masukProduk = realSales.filter(p => p.pj === pj).reduce((s, p) => s + p.harga * p.jumlah, 0);
-          const setoranMasuk = (appState.pemasukan || []).filter(p => p.pj === pj && p.isNonProduk).reduce((s, p) => s + p.harga * p.jumlah, 0);
+          const setoranMasuk = periodIn.filter(p => p.pj === pj && p.isNonProduk).reduce((s, p) => s + p.harga * p.jumlah, 0);
           const keluarOpex = pureOpex.filter(o => o.pj === pj).reduce((s, o) => s + Number(o.nominal), 0);
-          const setoranKeluar = (appState.pengeluaran || []).filter(o => o.pj === pj && o.kategori === "SETORAN INTERNAL").reduce((s, o) => s + Number(o.nominal), 0);
+          const setoranKeluar = periodOut.filter(o => o.pj === pj && o.kategori === "SETORAN INTERNAL").reduce((s, o) => s + Number(o.nominal), 0);
           const netSetoran = setoranMasuk - setoranKeluar;
           const saldo = masukProduk - keluarOpex + netSetoran;
           return `
@@ -1979,9 +2280,11 @@
     }
 
     function renderPemasukanTable() {
+      const ym = getActivePeriodPrefix();
       const q = (document.getElementById("filter-in-search").value || "").toLowerCase();
       const rows = (appState.pemasukan || []).filter(p =>
-        !q || p.nama.toLowerCase().includes(q) || p.produk.toLowerCase().includes(q) || (p.wilayah || "").toLowerCase().includes(q)
+        matchesActivePeriod(p.tanggal, ym) &&
+        (!q || p.nama.toLowerCase().includes(q) || p.produk.toLowerCase().includes(q) || (p.wilayah || "").toLowerCase().includes(q))
       );
       const tbody = document.getElementById("pemasukan-table-body");
       const mobileList = document.getElementById("pemasukan-mobile-list");
@@ -2144,16 +2447,18 @@
     });
 
     function renderPengeluaranTable() {
+      const ym = getActivePeriodPrefix();
+      const periodExp = (appState.pengeluaran || []).filter(o => matchesActivePeriod(o.tanggal, ym));
       const tbody = document.getElementById("pengeluaran-table-body");
       const mobileList = document.getElementById("pengeluaran-mobile-list");
-      if (!appState.pengeluaran.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data kas keluar.</td></tr>`;
-        if (mobileList) mobileList.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada data kas keluar.</div>`;
+      if (!periodExp.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data kas keluar di periode ini.</td></tr>`;
+        if (mobileList) mobileList.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Belum ada data kas keluar di periode ini.</div>`;
         return;
       }
 
       if (mobileList) {
-        mobileList.innerHTML = appState.pengeluaran.map(o => `
+        mobileList.innerHTML = periodExp.map(o => `
           <div class="p-3 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -2173,7 +2478,7 @@
         `).join("");
       }
 
-      tbody.innerHTML = appState.pengeluaran.map(o => `
+      tbody.innerHTML = periodExp.map(o => `
         <tr class="hover:bg-slate-50">
           <td class="py-2.5 pr-2 whitespace-nowrap text-slate-500">${escapeHtml(o.tanggal)}</td>
           <td class="py-2.5 px-2 font-bold text-slate-700">${escapeHtml(o.pj)}</td>
@@ -2247,6 +2552,55 @@
       const match = p.match(/(januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember)\s+(\d{4})/);
       if (match) return `${match[2]}-${months[match[1]]}`;
       return "";
+    }
+
+    function periodLabelFromYM(ym) {
+      const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const m = String(ym || "").match(/^(\d{4})-(\d{2})$/);
+      if (!m) return ym;
+      const idx = Number(m[2]) - 1;
+      return `${months[idx] || m[2]} ${m[1]}`;
+    }
+
+    function matchesActivePeriod(dateStr, ym) {
+      if (!ym) return true;
+      return String(dateStr || "").startsWith(ym);
+    }
+
+    function getAvailablePeriodLabels() {
+      const ymSet = new Set();
+      const now = new Date();
+      const addOffset = (offsetMonths) => {
+        const d = new Date(now.getFullYear(), now.getMonth() + offsetMonths, 1);
+        ymSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+      };
+      addOffset(-1);
+      addOffset(0);
+      addOffset(1);
+      const curYm = getActivePeriodPrefix();
+      if (curYm) ymSet.add(curYm);
+      (appState.pemasukan || []).forEach(p => { if (/^\d{4}-\d{2}/.test(String(p.tanggal || ""))) ymSet.add(String(p.tanggal).slice(0, 7)); });
+      (appState.pengeluaran || []).forEach(o => { if (/^\d{4}-\d{2}/.test(String(o.tanggal || ""))) ymSet.add(String(o.tanggal).slice(0, 7)); });
+      (appState.invoices || []).forEach(i => { if (/^\d{4}-\d{2}/.test(String(i.date || ""))) ymSet.add(String(i.date).slice(0, 7)); });
+      (appState.belanja || []).forEach(b => { if (/^\d{4}-\d{2}/.test(String(b.tanggal || ""))) ymSet.add(String(b.tanggal).slice(0, 7)); });
+      return Array.from(ymSet).sort().reverse().map(ym => periodLabelFromYM(ym));
+    }
+
+    function renderPeriodSelect() {
+      const sel = document.getElementById("header-period-select");
+      if (!sel) return;
+      const activePeriod = appState.settings.period || currentPeriodLabel();
+      const labels = getAvailablePeriodLabels();
+      if (!labels.includes(activePeriod)) labels.unshift(activePeriod);
+      sel.innerHTML = labels.map(lbl => `<option value="${escapeHtml(lbl)}" ${lbl === activePeriod ? "selected" : ""}>${escapeHtml(lbl)}</option>`).join("");
+    }
+
+    function changeActivePeriod(newPeriod) {
+      if (!newPeriod) return;
+      appState.settings.period = newPeriod;
+      localStorage.setItem(getActiveStorageKey(), JSON.stringify(appState));
+      renderAll();
+      showToast(`Menampilkan periode ${newPeriod} (data bulan lain tetap tersimpan)`, "info");
     }
 
     function getNextInvoiceNo(prefix = "INV") {
@@ -2593,7 +2947,8 @@
     }
 
     function renderInvoiceTable() {
-      const list = appState.invoices || [];
+      const ym = getActivePeriodPrefix();
+      const list = (appState.invoices || []).filter(i => matchesActivePeriod(i.date, ym));
       document.getElementById("badge-inv-count").textContent = list.length;
       const st = document.getElementById("filter-inv-status").value;
       const filtered = list.filter(i => st === "ALL" || i.status === st);
@@ -2797,6 +3152,7 @@
       e.preventDefault();
       appState.rab.push({
         id: Date.now(),
+        tanggal: todayISO(),
         nama: document.getElementById("rab-nama").value.trim().toUpperCase(),
         qty: document.getElementById("rab-qty").value.trim() || "1 unit",
         harga: Number(document.getElementById("rab-harga").value) || 0,
@@ -2880,18 +3236,26 @@
         const pjs = appState.settings.pjList || [];
         pjSel.innerHTML = `<option value="">PJ: Semua</option>` + pjs.map(pj => `<option value="${escapeHtml(pj)}">${escapeHtml(pj)}</option>`).join("");
       }
+      const brSel = document.getElementById("new-user-branch");
+      if (brSel) {
+        const books = getBooksList();
+        brSel.innerHTML = `<option value="ALL">Semua Cabang (Utama)</option>` + books.map(b => `<option value="${escapeHtml(b.id)}">Cabang: ${escapeHtml(b.name)}</option>`).join("");
+      }
       if (!listEl) return;
-      const users = getUsersList();
+      const users = getGlobalUsers();
       const roleColors = {
         ADMIN: "bg-violet-100 text-[#4325D3]",
         KASIR: "bg-emerald-100 text-emerald-800",
         TEKNISI: "bg-amber-100 text-amber-800"
       };
-      listEl.innerHTML = users.map(u => `
+      listEl.innerHTML = users.map(u => {
+        const brLabel = (!u.branchId || u.branchId === "ALL") ? "UTAMA" : getBranchNameById(u.branchId);
+        return `
         <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[#F8F7FC] border border-violet-100 text-xs">
-          <div class="min-w-0 flex items-center gap-2">
+          <div class="min-w-0 flex flex-wrap items-center gap-1.5">
             <span class="font-extrabold text-[#0B0A1F] truncate">${escapeHtml(u.username)}</span>
             <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${roleColors[u.role] || roleColors.ADMIN}">${escapeHtml(u.role)}</span>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${(!u.branchId || u.branchId === 'ALL') ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700'}">${escapeHtml(brLabel)}</span>
             ${u.pjName ? `<span class="text-[10px] text-slate-500 font-semibold">PJ: ${escapeHtml(u.pjName)}</span>` : ""}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -2899,40 +3263,52 @@
             <button type="button" onclick="deleteUserAccount(${u.id})" class="px-2 py-1 text-[10px] font-bold bg-rose-50 text-rose-700 hover:bg-rose-100 rounded-lg">Hapus</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function prefillEditUser(id) {
-      const u = getUsersList().find(x => x.id === id);
+      const u = getGlobalUsers().find(x => x.id === id);
       if (!u) return;
       document.getElementById("new-user-name").value = u.username;
       document.getElementById("new-user-pass").value = u.password;
       document.getElementById("new-user-role").value = u.role || "ADMIN";
       document.getElementById("new-user-pj").value = u.pjName || "";
+      const brSel = document.getElementById("new-user-branch");
+      if (brSel) brSel.value = u.branchId || "ALL";
     }
 
     function addOrUpdateUser() {
+      if (!isMainAdmin()) {
+        showToast("Hanya Admin Utama yang dapat mengelola akun user", "error");
+        return;
+      }
       const username = (document.getElementById("new-user-name").value || "").trim();
       const password = (document.getElementById("new-user-pass").value || "").trim();
       const role = document.getElementById("new-user-role").value || "KASIR";
+      const branchId = (document.getElementById("new-user-branch") ? document.getElementById("new-user-branch").value : "ALL") || "ALL";
       const pjName = document.getElementById("new-user-pj").value || "";
       if (!username || !password) {
         showToast("Isi username dan password / PIN terlebih dahulu", "error");
         return;
       }
-      const users = getUsersList();
+      const users = getGlobalUsers();
       const idx = users.findIndex(u => u.username.toLowerCase() === username.toLowerCase());
       if (idx !== -1) {
-        const adminCount = users.filter(u => u.role === "ADMIN").length;
-        if (users[idx].role === "ADMIN" && role !== "ADMIN" && adminCount <= 1) {
-          showToast("Minimal harus ada 1 akun ADMIN", "error");
+        const mainAdminCount = users.filter(u => u.role === "ADMIN" && (!u.branchId || u.branchId === "ALL")).length;
+        const wasMain = users[idx].role === "ADMIN" && (!users[idx].branchId || users[idx].branchId === "ALL");
+        const willBeMain = role === "ADMIN" && branchId === "ALL";
+        if (wasMain && !willBeMain && mainAdminCount <= 1) {
+          showToast("Minimal harus ada 1 akun ADMIN UTAMA (Semua Cabang)", "error");
           return;
         }
-        users[idx] = { ...users[idx], username, password, role, pjName };
+        users[idx] = { ...users[idx], username, password, role, branchId, pjName };
       } else {
-        users.push({ id: Date.now(), username, password, role, pjName });
+        users.push({ id: Date.now(), username, password, role, branchId, pjName });
       }
-      const primaryAdmin = users.find(u => u.role === "ADMIN");
+      saveGlobalUsers(users);
+      appState.settings.users = users;
+      const primaryAdmin = users.find(u => u.role === "ADMIN" && (!u.branchId || u.branchId === "ALL")) || users.find(u => u.role === "ADMIN");
       if (primaryAdmin) {
         appState.settings.authUser = primaryAdmin.username;
         appState.settings.authPass = primaryAdmin.password;
@@ -2941,26 +3317,34 @@
       renderSettingsUsersList();
       document.getElementById("new-user-name").value = "";
       document.getElementById("new-user-pass").value = "";
-      showToast(`User ${username} (${role}) tersimpan`, "success");
+      showToast(`User ${username} (${role} • ${getBranchNameById(branchId)}) tersimpan`, "success");
     }
 
     function deleteUserAccount(id) {
-      const users = getUsersList();
-      const target = users.find(u => u.id === id);
-      if (!target) return;
-      if (target.role === "ADMIN" && users.filter(u => u.role === "ADMIN").length <= 1) {
-        showToast("Minimal harus tersisa 1 akun ADMIN", "error");
+      if (!isMainAdmin()) {
+        showToast("Hanya Admin Utama yang dapat menghapus akun user", "error");
         return;
       }
-      appState.settings.users = users.filter(u => u.id !== id);
+      const users = getGlobalUsers();
+      const target = users.find(u => u.id === id);
+      if (!target) return;
+      const isTargetMain = target.role === "ADMIN" && (!target.branchId || target.branchId === "ALL");
+      const mainAdminCount = users.filter(u => u.role === "ADMIN" && (!u.branchId || u.branchId === "ALL")).length;
+      if (isTargetMain && mainAdminCount <= 1) {
+        showToast("Minimal harus tersisa 1 akun ADMIN UTAMA", "error");
+        return;
+      }
+      const remaining = users.filter(u => u.id !== id);
+      saveGlobalUsers(remaining);
+      appState.settings.users = remaining;
       saveState();
       renderSettingsUsersList();
       showToast(`User ${target.username} dihapus`, "info");
     }
 
     function openSettingsModal() {
-      if (!isAdmin()) {
-        showToast("Hanya ADMIN yang dapat membuka Pengaturan", "error");
+      if (!isMainAdmin()) {
+        showToast("Hanya Admin Utama yang dapat membuka Pengaturan", "error");
         return;
       }
       document.getElementById("set-biz-name").value = appState.settings.bizName || "ABD NET";
@@ -2985,7 +3369,15 @@
       appState.settings.period = document.getElementById("set-period").value.trim() || currentPeriodLabel();
       appState.settings.bizWa = normalizeWA(document.getElementById("set-biz-wa").value);
       appState.settings.bizPayment = document.getElementById("set-biz-payment").value.trim();
-      appState.settings.gsheetUrl = document.getElementById("set-gsheet-url").value.trim() || DEFAULT_GSHEET_URL;
+      const activeBook = getActiveBook();
+      const isDefBook = activeBook.isDefault || activeBook.id === "default";
+      appState.settings.gsheetUrl = document.getElementById("set-gsheet-url").value.trim() || (isDefBook ? DEFAULT_GSHEET_URL : "");
+      const books = getBooksList();
+      const bIdx = books.findIndex(b => b.id === activeBook.id);
+      if (bIdx !== -1) {
+        books[bIdx].name = appState.settings.bizName;
+        saveBooksList(books);
+      }
       saveState();
       renderAll();
       closeSettingsModal();
@@ -3034,7 +3426,7 @@
         const json = await res.json();
         if (json.status === "ok") {
           appState.pendingPush = false;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          localStorage.setItem(getActiveStorageKey(), JSON.stringify(appState));
           updateSyncBadge("ok", "SYNC OK");
           if (!silent) showToast("Data berhasil disinkronkan ke Google Sheets", "success");
         } else {
@@ -3043,7 +3435,7 @@
         }
       } catch (e) {
         appState.pendingPush = true;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        localStorage.setItem(getActiveStorageKey(), JSON.stringify(appState));
         updateSyncBadge("error", "GAGAL");
         showToast("Gagal kirim ke cloud, data tersimpan lokal & akan dicoba ulang", "error");
       } finally {
@@ -3095,7 +3487,7 @@
             updatedAt: Math.max(Number(appState.updatedAt || 0), Number(cloud.updatedAt || 0)),
             pendingPush: hasPending
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          localStorage.setItem(getActiveStorageKey(), JSON.stringify(appState));
           renderAll();
           applyRoleUI();
           updateSyncBadge(hasPending ? "pending" : "ok", hasPending ? "MENUNGGU" : "SYNC OK");
@@ -3112,7 +3504,7 @@
     }
 
     function resetTransactionsToBlank() {
-      showConfirm("Kosongkan Transaksi Bulan Baru", "Kas masuk, kas keluar, dan invoice akan dikosongkan menjadi 0. Daftar 103 pelanggan dan pengaturan tetap aman.", () => {
+      showConfirm("Kosongkan Transaksi Bulan Baru", "Kas masuk, kas keluar, dan invoice akan dikosongkan menjadi 0. Daftar pelanggan dan pengaturan buku aktif tetap aman.", () => {
         appState.pemasukan = [];
         appState.pengeluaran = [];
         appState.invoices = [];
@@ -3166,6 +3558,7 @@
     }
 
     function renderAll() {
+      renderBookSwitcher();
       populateSelects();
       renderDashboard();
       renderPemasukanTable();
@@ -3201,6 +3594,26 @@
       }
     }, 20000);
 
+    document.getElementById("form-new-book").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = (document.getElementById("new-book-name").value || "").trim();
+      const gsheetUrl = (document.getElementById("new-book-gsheet").value || "").trim();
+      if (!name) return;
+      const id = "book_" + Date.now();
+      const storageKey = "abd_net_book_" + id;
+      const newBook = { id, name, storageKey, isDefault: false };
+      const books = getBooksList();
+      books.push(newBook);
+      saveBooksList(books);
+      const freshState = createEmptyBookState(name, gsheetUrl);
+      localStorage.setItem(storageKey, JSON.stringify(freshState));
+      document.getElementById("new-book-name").value = "";
+      document.getElementById("new-book-gsheet").value = "";
+      closeNewBookModal();
+      switchBook(id);
+      showToast(`Pencatatan baru "${name}" berhasil dibuat (kosong)`, "success");
+    });
+
     document.addEventListener("DOMContentLoaded", () => {
       initPWA();
       const savedLayout = localStorage.getItem("abd_net_layout_mode") || "auto";
@@ -3211,7 +3624,7 @@
       setVal("inv-date", todayISO());
       setVal("gar-mulai", todayISO());
       setVal("inv-no", getNextInvoiceNo("INV"));
-      const hp = document.getElementById("header-period"); if (hp) hp.textContent = appState.settings.period || currentPeriodLabel();
+      renderPeriodSelect();
       populateSelects();
       onIncomeProductChange();
       addInvoiceItemRow("PPOE/Rumahan", 1, 150000);
