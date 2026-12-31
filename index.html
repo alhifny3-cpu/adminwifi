@@ -168,7 +168,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h1 id="header-biz-name" class="text-base sm:text-lg font-black text-[#0B0A1F] tracking-tight truncate">ABD NET</h1>
-              <span class="px-2 py-0.5 text-[10px] font-extrabold bg-emerald-100 text-emerald-700 rounded-full shrink-0">ONLINE</span>
+              <button type="button" id="sync-status-badge" onclick="manualSyncNow()" class="px-2 py-0.5 text-[10px] font-extrabold bg-emerald-100 text-emerald-700 rounded-full shrink-0 hover:brightness-95 transition" title="Klik untuk sinkronisasi manual">SYNC OK</button>
               <span id="header-user-badge" class="px-2 py-0.5 text-[10px] font-extrabold bg-violet-100 text-[#4325D3] rounded-full shrink-0">ADMIN</span>
             </div>
             <p class="text-[11px] text-slate-500 font-medium truncate">Periode: <span id="header-period" class="text-[#4325D3] font-bold">Desember 2026</span></p>
@@ -232,7 +232,7 @@
       <!-- TAB 1: DASHBOARD (SMART APP HERO + 6 COLORFUL FEATURE TILES) -->
       <section id="tab-dashboard" class="tab-panel space-y-5 animate-fade">
 
-        <!-- Floating Hero Banner Card (Matches "Set up your first printer" banner) -->
+        <!-- Floating Hero Banner Card -->
         <div class="soft-card rounded-3xl p-4 sm:p-5 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#EDE9FE] to-[#DDD6FE] text-[#4325D3] flex flex-col items-center justify-center shrink-0 border border-violet-200/70">
@@ -256,7 +256,7 @@
             <span id="badge-unpaid-inv" class="px-2.5 py-1 text-[11px] font-bold bg-white text-[#4325D3] border border-violet-200/80 rounded-full shadow-2xs">0 Tagihan Belum Lunas</span>
           </div>
 
-          <!-- 6 Vibrant Colorful Feature Tiles (Matches 2x3 Grid in Reference Image) -->
+          <!-- 6 Vibrant Colorful Feature Tiles -->
           <div class="flex-grid-tiles grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
 
             <!-- Tile 1: Purple — Kas Masuk / Omzet -->
@@ -383,7 +383,6 @@
               <p class="text-xs text-slate-500 mb-3">Kontribusi omzet per paket WiFi</p>
               <div id="product-breakdown-list" class="space-y-2.5"></div>
             </div>
-            <!-- Feature Strip (Matches bottom 4-icon strip in reference image) -->
             <div class="mt-4 pt-3 border-t border-violet-100 grid grid-cols-2 gap-2 text-[11px] font-bold text-[#4325D3]">
               <div class="flex items-center gap-1.5 bg-[#F4F2FA] px-2.5 py-2 rounded-xl">
                 <span>&#9889;</span><span>Auto-Sync Cloud</span>
@@ -1173,22 +1172,38 @@
       "      writeSheet(ss, 'PENGELUARAN', ['ID','Tanggal','PJ','Kategori','Keterangan','Nominal'], (payload.data.pengeluaran || []).map(function(r){ return [r.id,r.tanggal,r.pj,r.kategori,r.keterangan,r.nominal]; }));",
       "      writeSheet(ss, 'PELANGGAN', ['Kode','Nama','WA','Wilayah','Segmen','Paket','Tarif','Modem','PJ'], (payload.data.pelanggan || []).map(function(r){ return [r.kode,r.nama,r.wa,r.wilayah,r.tipe,r.paket,r.harga,r.modem,r.pj]; }));",
       "      writeSheet(ss, 'INVOICE', ['NoInv','Tanggal','Pelanggan','WA','Wilayah','Total','Status','PJ'], (payload.data.invoices || []).map(function(r){ var t=(r.items||[]).reduce(function(s,x){return s+(x.price*x.qty);},0); return [r.invNo,r.date,r.custName,r.custWa,r.custRegion,t,r.status,r.pj]; }));",
-      "      writeSheet(ss, 'INVENTARIS', ['Nama','Posisi','Kondisi','Bulan'], (payload.data.inventaris || []).map(function(r){ return [r.nama,r.posisi,r.kondisi,r.bulan]; }));",
-      "      writeSheet(ss, 'RAB', ['No','Nama','Qty','Status'], (payload.data.rab || []).map(function(r,i){ return [i+1,r.nama,r.qty,r.status]; }));",
-      "      writeSheet(ss, 'GARANSI', ['Nama','Alamat','Mulai','Pulih','Status'], (payload.data.garansi || []).map(function(r){ return [r.nama,r.alamat,r.mulai,r.pulih,r.status]; }));",
-      "      var meta = ss.getSheetByName('_RAW_BACKUP') || ss.insertSheet('_RAW_BACKUP');",
-      "      meta.clear(); meta.getRange(1,1).setValue(JSON.stringify(payload.data));",
-      "      return ContentService.createTextOutput(JSON.stringify({ status: 'ok', message: 'Sync berhasil' })).setMimeType(ContentService.MimeType.JSON);",
+      "      writeSheet(ss, 'INVENTARIS', ['ID','Nama','Posisi','Kondisi','Bulan'], (payload.data.inventaris || []).map(function(r){ return [r.id,r.nama,r.posisi,r.kondisi,r.bulan]; }));",
+      "      writeSheet(ss, 'RAB', ['No','Nama','Qty','Harga','Status'], (payload.data.rab || []).map(function(r,i){ return [i+1,r.nama,r.qty,(r.harga||0),r.status]; }));",
+      "      writeSheet(ss, 'GARANSI', ['ID','Nama','Alamat','Mulai','Pulih','Status'], (payload.data.garansi || []).map(function(r){ return [r.id,r.nama,r.alamat,r.mulai,r.pulih,r.status]; }));",
+      "      saveChunkedBackup(ss, JSON.stringify(payload.data));",
+      "      return ContentService.createTextOutput(JSON.stringify({ status: 'ok', message: 'Sync berhasil', updatedAt: payload.data.updatedAt || Date.now() })).setMimeType(ContentService.MimeType.JSON);",
       "    }",
       "    if (payload.action === 'pull_all') {",
-      "      var metaSheet = ss.getSheetByName('_RAW_BACKUP');",
-      "      var raw = metaSheet ? metaSheet.getRange(1,1).getValue() : '';",
+      "      var raw = readChunkedBackup(ss);",
       "      return ContentService.createTextOutput(JSON.stringify({ status: 'ok', data: raw ? JSON.parse(raw) : null })).setMimeType(ContentService.MimeType.JSON);",
       "    }",
       "    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: 'Action tidak dikenal' })).setMimeType(ContentService.MimeType.JSON);",
       "  } catch (err) {",
       "    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() })).setMimeType(ContentService.MimeType.JSON);",
       "  } finally { lock.releaseLock(); }",
+      "}",
+      "function saveChunkedBackup(ss, jsonStr) {",
+      "  var meta = ss.getSheetByName('_RAW_BACKUP') || ss.insertSheet('_RAW_BACKUP');",
+      "  meta.clear();",
+      "  var chunkSize = 45000;",
+      "  var rows = [];",
+      "  for (var i = 0; i < jsonStr.length; i += chunkSize) {",
+      "    rows.push([jsonStr.substring(i, i + chunkSize)]);",
+      "  }",
+      "  if (rows.length > 0) meta.getRange(1, 1, rows.length, 1).setValues(rows);",
+      "}",
+      "function readChunkedBackup(ss) {",
+      "  var metaSheet = ss.getSheetByName('_RAW_BACKUP');",
+      "  if (!metaSheet) return '';",
+      "  var lastRow = metaSheet.getLastRow();",
+      "  if (lastRow < 1) return '';",
+      "  var values = metaSheet.getRange(1, 1, lastRow, 1).getValues();",
+      "  return values.map(function(r){ return r[0]; }).join('');",
       "}",
       "function writeSheet(ss, name, headers, rows) {",
       "  var sh = ss.getSheetByName(name) || ss.insertSheet(name);",
@@ -1397,13 +1412,14 @@
         invoices: [],
         inventaris: buildInitialInventarisList(),
         rab: [
-          { id: 1, nama: "OLT PIKTEL", qty: "1 unit", status: "SUDAH DIBELI" },
-          { id: 2, nama: "ODC Fiber Optic", qty: "10 unit", status: "BELUM DI BELI" },
-          { id: 3, nama: "Kabel Fiber Optic (FO)", qty: "2 roll", status: "SUDAH DIBELI" },
-          { id: 4, nama: "Fast Connector / PICKCORE", qty: "1 kotak", status: "SUDAH DIBELI" },
-          { id: 5, nama: "KABEL PIKTEL", qty: "50 unit", status: "SUDAH DIBELI" }
+          { id: 1, nama: "OLT PIKTEL", qty: "1 unit", harga: 0, status: "SUDAH DIBELI" },
+          { id: 2, nama: "ODC Fiber Optic", qty: "10 unit", harga: 0, status: "BELUM DI BELI" },
+          { id: 3, nama: "Kabel Fiber Optic (FO)", qty: "2 roll", harga: 0, status: "SUDAH DIBELI" },
+          { id: 4, nama: "Fast Connector / PICKCORE", qty: "1 kotak", harga: 0, status: "SUDAH DIBELI" },
+          { id: 5, nama: "KABEL PIKTEL", qty: "50 unit", harga: 0, status: "SUDAH DIBELI" }
         ],
         garansi: [],
+        updatedAt: 0,
         pendingPush: false
       };
     }
@@ -1442,6 +1458,45 @@
     let currentTab = "dashboard";
     let currentPreviewInvoiceId = null;
     let autoSyncTimer = null;
+    let isSyncing = false;
+
+    function updateSyncBadge(status, text) {
+      const badge = document.getElementById("sync-status-badge");
+      if (!badge) return;
+      const styles = {
+        ok: "bg-emerald-100 text-emerald-700",
+        syncing: "bg-amber-100 text-amber-800",
+        pending: "bg-amber-100 text-amber-800",
+        error: "bg-rose-100 text-rose-700",
+        offline: "bg-slate-200 text-slate-700"
+      };
+      badge.className = `px-2 py-0.5 text-[10px] font-extrabold rounded-full shrink-0 hover:brightness-95 transition ${styles[status] || styles.ok}`;
+      badge.textContent = text;
+    }
+
+    function mergeById(localArr, cloudArr) {
+      const map = new Map();
+      (cloudArr || []).forEach(item => {
+        if (item && item.id !== undefined) map.set(String(item.id), item);
+      });
+      (localArr || []).forEach(item => {
+        if (item && item.id !== undefined) map.set(String(item.id), item);
+      });
+      return Array.from(map.values()).sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+    }
+
+    async function manualSyncNow() {
+      if (!navigator.onLine) {
+        updateSyncBadge("offline", "OFFLINE");
+        showToast("Perangkat sedang offline", "error");
+        return;
+      }
+      if (appState.pendingPush) {
+        await pushAllToGSheet(false);
+      } else {
+        await pullAllFromGSheet(false);
+      }
+    }
 
     // FLEXIBLE LAYOUT MODE (AUTO / HP / PC)
     function setLayoutMode(mode) {
@@ -1459,13 +1514,17 @@
     }
 
     function saveState(skipAutoPush = false) {
-      if (!skipAutoPush && appState.settings.gsheetUrl) {
-        appState.pendingPush = true;
+      if (!skipAutoPush) {
+        appState.updatedAt = Date.now();
+        if (appState.settings.gsheetUrl) {
+          appState.pendingPush = true;
+          updateSyncBadge("pending", "MENUNGGU");
+        }
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       if (!skipAutoPush && appState.settings.gsheetUrl && navigator.onLine) {
         clearTimeout(autoSyncTimer);
-        autoSyncTimer = setTimeout(() => { pushAllToGSheet(true); }, 2500);
+        autoSyncTimer = setTimeout(() => { pushAllToGSheet(true); }, 600);
       }
     }
 
@@ -1610,8 +1669,13 @@
         renderAll();
         applyRoleUI();
         if (appState.settings.gsheetUrl && navigator.onLine) {
-          if (appState.pendingPush) pushAllToGSheet(true);
-          else pullAllFromGSheet(true);
+          if (appState.pendingPush) {
+            pushAllToGSheet(true).then(() => pullAllFromGSheet(true));
+          } else {
+            pullAllFromGSheet(true);
+          }
+        } else if (!navigator.onLine) {
+          updateSyncBadge("offline", "OFFLINE");
         }
       } else {
         loginEl.classList.remove("hidden");
@@ -2920,7 +2984,7 @@
     }
 
     function copyAppsScriptCode() {
-      copyTextToClipboard(APPS_SCRIPT_CODE_GS, "Kode Code.gs disalin! Tempel di Google Apps Script.");
+      copyTextToClipboard(APPS_SCRIPT_CODE_GS, "Kode Code.gs disalin! Tempel & Deploy New Version di Apps Script.");
     }
 
     async function testGSheetConnection() {
@@ -2949,7 +3013,9 @@
 
     async function pushAllToGSheet(silent = false) {
       const url = (appState.settings.gsheetUrl || "").trim();
-      if (!url || !navigator.onLine) return;
+      if (!url || !navigator.onLine || isSyncing) return;
+      isSyncing = true;
+      updateSyncBadge("syncing", "SYNC...");
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -2960,16 +3026,27 @@
         if (json.status === "ok") {
           appState.pendingPush = false;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+          updateSyncBadge("ok", "SYNC OK");
           if (!silent) showToast("Data berhasil disinkronkan ke Google Sheets", "success");
+        } else {
+          updateSyncBadge("error", "GAGAL");
+          showToast("Gagal sync: " + (json.message || "Error"), "error");
         }
       } catch (e) {
-        if (!silent) showToast("Gagal mengirim data ke Google Sheets", "error");
+        appState.pendingPush = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateSyncBadge("error", "GAGAL");
+        showToast("Gagal kirim ke cloud, data tersimpan lokal & akan dicoba ulang", "error");
+      } finally {
+        isSyncing = false;
       }
     }
 
     async function pullAllFromGSheet(silent = false) {
       const url = (appState.settings.gsheetUrl || "").trim();
-      if (!url || !navigator.onLine) return;
+      if (!url || !navigator.onLine || isSyncing) return;
+      isSyncing = true;
+      if (!silent) updateSyncBadge("syncing", "AMBIL...");
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -2979,17 +3056,49 @@
         const json = await res.json();
         if (json.status === "ok" && json.data) {
           const def = createBlankState();
-          appState = { ...def, ...json.data, settings: { ...def.settings, ...(json.data.settings || {}), gsheetUrl: url }, pendingPush: false };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-          if (!Array.isArray(appState.settings.users) || !appState.settings.users.length) {
-            appState.settings.users = [{ id: 1, username: appState.settings.authUser || 'admin', password: appState.settings.authPass || '123456', role: 'ADMIN', pjName: '' }];
+          const cloud = json.data;
+          const hasPending = Boolean(appState.pendingPush);
+          const mergedSettings = {
+            ...def.settings,
+            ...(cloud.settings || {}),
+            gsheetUrl: url
+          };
+          if (!Array.isArray(mergedSettings.users) || !mergedSettings.users.length) {
+            mergedSettings.users = [{
+              id: 1,
+              username: mergedSettings.authUser || "admin",
+              password: mergedSettings.authPass || "123456",
+              role: "ADMIN",
+              pjName: ""
+            }];
           }
+          appState = {
+            ...def,
+            ...cloud,
+            settings: mergedSettings,
+            pemasukan: hasPending ? mergeById(appState.pemasukan, cloud.pemasukan) : (cloud.pemasukan || []),
+            pengeluaran: hasPending ? mergeById(appState.pengeluaran, cloud.pengeluaran) : (cloud.pengeluaran || []),
+            invoices: hasPending ? mergeById(appState.invoices, cloud.invoices) : (cloud.invoices || []),
+            pelanggan: hasPending ? mergeById(appState.pelanggan, cloud.pelanggan) : (cloud.pelanggan || []),
+            inventaris: hasPending ? mergeById(appState.inventaris, cloud.inventaris) : (cloud.inventaris || def.inventaris),
+            garansi: hasPending ? mergeById(appState.garansi, cloud.garansi) : (cloud.garansi || []),
+            rab: hasPending ? mergeById(appState.rab, cloud.rab) : (cloud.rab || def.rab),
+            updatedAt: Math.max(Number(appState.updatedAt || 0), Number(cloud.updatedAt || 0)),
+            pendingPush: hasPending
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
           renderAll();
           applyRoleUI();
+          updateSyncBadge(hasPending ? "pending" : "ok", hasPending ? "MENUNGGU" : "SYNC OK");
           if (!silent) showToast("Data terbaru berhasil diambil dari Google Sheets", "success");
+        } else {
+          updateSyncBadge("ok", "SYNC OK");
         }
       } catch (e) {
+        updateSyncBadge("error", "GAGAL");
         if (!silent) showToast("Gagal mengambil data dari Google Sheets", "error");
+      } finally {
+        isSyncing = false;
       }
     }
 
@@ -3060,10 +3169,28 @@
 
     window.addEventListener("online", () => {
       if (appState.settings.gsheetUrl) {
-        if (appState.pendingPush) pushAllToGSheet(true);
+        if (appState.pendingPush) pushAllToGSheet(true).then(() => pullAllFromGSheet(true));
         else pullAllFromGSheet(true);
       }
     });
+
+    window.addEventListener("offline", () => {
+      updateSyncBadge("offline", "OFFLINE");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && navigator.onLine && getCurrentSession() && appState.settings.gsheetUrl) {
+        if (appState.pendingPush) pushAllToGSheet(true).then(() => pullAllFromGSheet(true));
+        else pullAllFromGSheet(true);
+      }
+    });
+
+    setInterval(() => {
+      if (document.visibilityState === "visible" && navigator.onLine && getCurrentSession() && appState.settings.gsheetUrl) {
+        if (appState.pendingPush) pushAllToGSheet(true);
+        else pullAllFromGSheet(true);
+      }
+    }, 20000);
 
     document.addEventListener("DOMContentLoaded", () => {
       initPWA();
