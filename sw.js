@@ -1,4 +1,4 @@
-const CACHE_NAME = "abd-net-admin-v2";
+const CACHE_NAME = "abd-net-admin-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
