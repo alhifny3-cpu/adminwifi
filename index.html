@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ABD NET">
-  <link id="pwa-manifest-link" rel="manifest" href="">
-  <link id="pwa-apple-icon" rel="apple-touch-icon" href="">
+  <link id="pwa-manifest-link" rel="manifest" href="./manifest.json">
+  <link id="pwa-apple-icon" rel="apple-touch-icon" href="./icon.svg">
   <title>ABD NET Admin — Pembukuan, Pelanggan & Invoice WA</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,6 +35,7 @@
     body.force-hp #desktop-nav { display: none !important; }
     body.force-hp #mobile-bottom-nav { display: block !important; max-width: 444px; margin: 0 auto; }
     body.force-hp #mobile-more-menu { max-width: 460px; margin: 0 auto; }
+    body.force-hp #mobile-more-menu:not(.hidden) { display: block !important; }
     body.force-hp #main-content { padding-bottom: 7rem !important; }
     body.force-hp .flex-grid-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     body.force-hp .flex-split-3 { grid-template-columns: minmax(0, 1fr) !important; }
@@ -138,12 +139,12 @@
       <form id="login-form" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Username Admin</label>
-          <input type="text" id="login-username" autocomplete="username" required placeholder="Masukkan username..." class="w-full px-4 py-3 text-sm bg-[#F8F7FC] border border-violet-200/80 rounded-2xl focus:ring-2 focus:ring-[#4325D3] focus:border-[#4325D3] outline-none">
+          <input type="text" id="login-username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Masukkan username..." class="w-full px-4 py-3 text-sm bg-[#F8F7FC] border border-violet-200/80 rounded-2xl focus:ring-2 focus:ring-[#4325D3] focus:border-[#4325D3] outline-none">
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Password / PIN</label>
           <div class="relative">
-            <input type="password" id="login-password" autocomplete="current-password" required placeholder="Masukkan password / PIN..." class="w-full px-4 py-3 pr-16 text-sm bg-[#F8F7FC] border border-violet-200/80 rounded-2xl focus:ring-2 focus:ring-[#4325D3] focus:border-[#4325D3] outline-none">
+            <input type="password" id="login-password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required placeholder="Masukkan password / PIN..." class="w-full px-4 py-3 pr-16 text-sm bg-[#F8F7FC] border border-violet-200/80 rounded-2xl focus:ring-2 focus:ring-[#4325D3] focus:border-[#4325D3] outline-none">
             <button type="button" onclick="toggleLoginPassword()" id="btn-toggle-pw" class="absolute right-3 top-1/2 -translate-y-1/2 px-2.5 py-1 text-xs font-bold text-[#4325D3] hover:bg-violet-100 rounded-xl">Lihat</button>
           </div>
         </div>
@@ -159,45 +160,48 @@
   <div id="app-shell" class="hidden min-h-screen max-w-7xl mx-auto bg-[#F4F2FA] flex flex-col transition-all duration-200">
 
     <!-- Top Header (Clean Smart App Style) -->
-    <header class="sticky top-0 z-30 bg-[#F4F2FA]/90 backdrop-blur-md px-3.5 sm:px-6 pt-3.5 pb-2.5">
+    <header class="sticky top-0 z-30 bg-[#F4F2FA]/95 backdrop-blur-md px-3.5 sm:px-6 pt-3 pb-2.5 space-y-2.5">
+      <!-- Baris 1: Brand & Aksi Utama -->
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <div class="flex items-center gap-2.5 min-w-0">
           <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#7B3FE4] to-[#4325D3] text-white flex items-center justify-center font-black text-sm shadow-md shadow-violet-600/20 shrink-0">
             ABD
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h1 id="header-biz-name" class="text-base sm:text-lg font-black text-[#0B0A1F] tracking-tight truncate">ABD NET</h1>
+            <h1 id="header-biz-name" class="text-sm sm:text-base font-black text-[#0B0A1F] tracking-tight leading-tight truncate">ABD NET</h1>
+            <div class="flex flex-wrap items-center gap-1 mt-0.5">
               <button type="button" id="sync-status-badge" onclick="manualSyncNow()" class="px-2 py-0.5 text-[10px] font-extrabold bg-emerald-100 text-emerald-700 rounded-full shrink-0 hover:brightness-95 transition" title="Klik untuk sinkronisasi manual">SYNC OK</button>
               <span id="header-user-badge" class="px-2 py-0.5 text-[10px] font-extrabold bg-violet-100 text-[#4325D3] rounded-full shrink-0">ADMIN</span>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-              <div class="inline-flex items-center gap-1 text-[11px] text-slate-500 font-medium">
-                <span>Periode:</span>
-                <select id="header-period-select" onchange="changeActivePeriod(this.value)" title="Pilih Bulan Pembukuan (data bulan lalu tetap tersimpan)" class="px-1.5 py-0.5 text-[11px] font-extrabold text-[#4325D3] bg-violet-50 border border-violet-200 rounded-lg outline-none focus:border-[#4325D3] cursor-pointer"></select>
-              </div>
-              <span class="text-slate-300 text-[10px]">&bull;</span>
-              <div id="branch-switcher-wrap" class="inline-flex items-center gap-1">
-                <select id="book-switcher" onchange="switchBook(this.value)" title="Pilih Cabang / Pencatatan" class="max-w-[140px] sm:max-w-[180px] px-2 py-0.5 text-[10px] font-extrabold bg-white border border-violet-200 text-[#4325D3] rounded-lg outline-none focus:border-[#4325D3] cursor-pointer"></select>
-                <button type="button" id="btn-add-book" onclick="openNewBookModal()" title="Tambah / Kelola Cabang Baru" class="px-1.5 py-0.5 text-[10px] font-black bg-[#4325D3] hover:bg-[#351BB5] text-white rounded-lg leading-tight transition">+</button>
-              </div>
-              <span id="branch-locked-badge" class="hidden px-2 py-0.5 text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200 rounded-lg truncate max-w-[150px]">Cabang</span>
-            </div>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <!-- Flexible Display Mode Switcher (Auto / HP / PC) -->
-          <div class="flex items-center bg-white/90 p-1 rounded-2xl border border-violet-200/80 shadow-2xs" title="Pilih Tampilan HP atau PC">
-            <button type="button" onclick="setLayoutMode('auto')" data-layout="auto" class="layout-btn px-2 py-1 rounded-xl text-[10px] font-extrabold bg-[#4325D3] text-white transition">Auto</button>
-            <button type="button" onclick="setLayoutMode('hp')" data-layout="hp" class="layout-btn px-2 py-1 rounded-xl text-[10px] font-bold text-slate-600 hover:text-[#4325D3] transition">HP</button>
-            <button type="button" onclick="setLayoutMode('pc')" data-layout="pc" class="layout-btn px-2 py-1 rounded-xl text-[10px] font-bold text-slate-600 hover:text-[#4325D3] transition">PC</button>
-          </div>
+        <div class="flex items-center gap-1.5 shrink-0">
           <button type="button" id="btn-open-settings" onclick="openSettingsModal()" class="p-2.5 rounded-2xl bg-white hover:bg-violet-50 text-slate-700 hover:text-[#4325D3] border border-violet-200/80 shadow-2xs transition" title="Pengaturan & Google Sheets">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
           </button>
-          <button type="button" onclick="logoutApp()" class="px-2.5 sm:px-3 py-2 rounded-2xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-violet-200/80 text-xs font-bold shadow-2xs transition" title="Kunci / Keluar">
+          <button type="button" onclick="logoutApp()" class="px-3 py-2 rounded-2xl bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-violet-200/80 text-xs font-bold shadow-2xs transition" title="Kunci / Keluar">
             Keluar
           </button>
+        </div>
+      </div>
+
+      <!-- Baris 2: Toolbar Periode, Cabang & Mode Tampilan -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-white/85 border border-violet-200/70 rounded-2xl px-2.5 py-2 shadow-2xs">
+        <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+          <div class="inline-flex items-center gap-1 text-[11px] text-slate-500 font-semibold">
+            <select id="header-period-select" onchange="changeActivePeriod(this.value)" title="Pilih Bulan Pembukuan (data bulan lalu tetap tersimpan)" class="px-2 py-1 text-[11px] font-extrabold text-[#4325D3] bg-violet-50 border border-violet-200/80 rounded-xl outline-none focus:border-[#4325D3] cursor-pointer"></select>
+          </div>
+          <div id="branch-switcher-wrap" class="inline-flex items-center gap-1">
+            <select id="book-switcher" onchange="switchBook(this.value)" title="Pilih Cabang / Pencatatan" class="max-w-[130px] sm:max-w-[180px] px-2 py-1 text-[11px] font-extrabold bg-[#F8F7FC] border border-violet-200/80 text-[#0B0A1F] rounded-xl outline-none focus:border-[#4325D3] cursor-pointer"></select>
+            <button type="button" id="btn-add-book" onclick="openNewBookModal()" title="Tambah / Kelola Cabang Baru" class="w-6 h-6 flex items-center justify-center text-xs font-black bg-[#4325D3] hover:bg-[#351BB5] text-white rounded-lg transition shrink-0">+</button>
+          </div>
+          <span id="branch-locked-badge" class="hidden px-2 py-1 text-[11px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200 rounded-xl truncate max-w-[150px]">Cabang</span>
+        </div>
+        <!-- Flexible Display Mode Switcher (Auto / HP / PC) -->
+        <div class="flex items-center bg-[#F4F2FA] p-0.5 rounded-xl border border-violet-200/60 shrink-0" title="Pilih Tampilan HP atau PC">
+          <button type="button" onclick="setLayoutMode('auto')" data-layout="auto" class="layout-btn px-2 py-1 rounded-lg text-[10px] font-extrabold bg-[#4325D3] text-white transition">Auto</button>
+          <button type="button" onclick="setLayoutMode('hp')" data-layout="hp" class="layout-btn px-2 py-1 rounded-lg text-[10px] font-bold text-slate-600 hover:text-[#4325D3] transition">HP</button>
+          <button type="button" onclick="setLayoutMode('pc')" data-layout="pc" class="layout-btn px-2 py-1 rounded-lg text-[10px] font-bold text-slate-600 hover:text-[#4325D3] transition">PC</button>
         </div>
       </div>
 
@@ -1870,13 +1874,26 @@
       return found ? found.name : branchId;
     }
 
-    function getCurrentSession() {
-      const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
-      if (!raw) return null;
-      if (raw === "1") return { username: appState.settings.authUser || "admin", role: "ADMIN", pjName: "" };
+    window.__memSession = window.__memSession || null;
+    function setAuthSession(obj) {
+      window.__memSession = obj;
       try {
+        if (obj) sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(obj));
+        else sessionStorage.removeItem(AUTH_SESSION_KEY);
+      } catch (e) {}
+    }
+
+    function getCurrentSession() {
+      if (window.__memSession && window.__memSession.username && window.__memSession.role) return window.__memSession;
+      try {
+        const raw = sessionStorage.getItem(AUTH_SESSION_KEY);
+        if (!raw) return null;
+        if (raw === "1") return { username: appState.settings.authUser || "admin", role: "ADMIN", pjName: "", branchId: "ALL" };
         const parsed = JSON.parse(raw);
-        if (parsed && parsed.username && parsed.role) return parsed;
+        if (parsed && parsed.username && parsed.role) {
+          window.__memSession = parsed;
+          return parsed;
+        }
       } catch (e) {}
       return null;
     }
@@ -1988,32 +2005,43 @@
       }
     }
 
-    document.getElementById("login-form").addEventListener("submit", function (e) {
+    document.getElementById("login-form").addEventListener("submit", async function (e) {
       e.preventDefault();
       const u = (document.getElementById("login-username").value || "").trim();
       const p = (document.getElementById("login-password").value || "").trim();
       const err = document.getElementById("login-error");
-      const users = getGlobalUsers();
-      const matched = users.find(usr => usr.username.toLowerCase() === u.toLowerCase() && usr.password === p);
+      const findUser = () => getGlobalUsers().find(usr =>
+        String(usr.username || "").trim().toLowerCase() === u.toLowerCase() &&
+        String(usr.password || "").trim() === p
+      );
+      let matched = findUser();
+      if (!matched && navigator.onLine && appState.settings.gsheetUrl) {
+        err.textContent = "Mengecek akun terbaru dari cloud...";
+        err.classList.remove("hidden");
+        try {
+          await pullAllFromGSheet(true);
+          matched = findUser();
+        } catch (ex) {}
+      }
       if (matched) {
         err.classList.add("hidden");
         const branchId = matched.branchId || "ALL";
         if (branchId !== "ALL") {
           const exists = getBooksList().some(b => b.id === branchId);
           if (!exists) {
-            err.textContent = "Cabang untuk akun ini tidak ditemukan di perangkat ini.";
+            err.textContent = "Cabang untuk akun ini belum ada di perangkat ini. Minta Admin Utama membuat cabang atau sinkron ulang.";
             err.classList.remove("hidden");
             return;
           }
-          localStorage.setItem(ACTIVE_BOOK_KEY, branchId);
+          try { localStorage.setItem(ACTIVE_BOOK_KEY, branchId); } catch (ex) {}
           appState = loadState();
         }
-        sessionStorage.setItem(AUTH_SESSION_KEY, JSON.stringify({
+        setAuthSession({
           username: matched.username,
           role: matched.role || "ADMIN",
           pjName: matched.pjName || "",
           branchId
-        }));
+        });
         currentTab = (ROLE_PERMS[matched.role] || ROLE_PERMS.ADMIN)[0];
         checkAuth();
         const roleLabel = (matched.role === "ADMIN" && branchId === "ALL") ? "ADMIN UTAMA" : `${matched.role} • ${getBranchNameById(branchId)}`;
@@ -2025,7 +2053,7 @@
     });
 
     function logoutApp() {
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      setAuthSession(null);
       checkAuth();
     }
 
@@ -3532,28 +3560,10 @@
       a.click();
     }
 
-    // PWA SETUP (MANIFEST & SERVICE WORKER)
+    // PWA SETUP (MANIFEST & SERVICE WORKER - GITHUB PAGES READY)
     function initPWA() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#4325D3"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="sans-serif" font-weight="900" font-size="180" fill="#ffffff">ABD</text></svg>`;
-      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
-      const appleIcon = document.getElementById("pwa-apple-icon");
-      if (appleIcon) appleIcon.href = iconUrl;
-
-      const manifest = {
-        name: "ABD NET Admin",
-        short_name: "ABD NET",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#F4F2FA",
-        theme_color: "#4325D3",
-        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
-      };
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-      const manifestLink = document.getElementById("pwa-manifest-link");
-      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
-
       if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
       }
     }
 
@@ -3629,6 +3639,9 @@
       onIncomeProductChange();
       addInvoiceItemRow("PPOE/Rumahan", 1, 150000);
       checkAuth();
+      if (!getCurrentSession() && navigator.onLine && appState.settings.gsheetUrl) {
+        pullAllFromGSheet(true);
+      }
     });
   </script>
 </body>
